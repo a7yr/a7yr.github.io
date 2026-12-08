@@ -4,14 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AaravReallyGoneCrazy&lt;3</title>
-  
-  <!-- SECURITY LAYER: Disable Right Click & Inspect Element -->
+
   <script>
     document.addEventListener('contextmenu', event => event.preventDefault());
     document.onkeydown = function(e) {
-      if(e.keyCode == 123) return false; 
+      if(e.keyCode == 123) return false;
       if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0))) return false;
-      if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; 
+      if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
     };
   </script>
 
@@ -282,7 +281,7 @@
       font-size: 0.83rem;
       font-weight: 500;
     }
-    
+
     .track-time-sm {
       font-size: 0.72rem;
       color: #6e6e7a;
@@ -340,7 +339,7 @@
 
     <div class="card now-playing-card">
       <div class="badge">
-        <span class="badge-dot"></span>
+        <span class="badge-dot" id="badgeDot"></span>
         <span id="statusBadge">NOW PLAYING</span>
       </div>
       <div class="track-main">
@@ -365,24 +364,19 @@
     </div>
   </div>
 
-  <!-- SECURITY LAYER 1: OBFUSCATED JAVASCRIPT PAYLOAD -->
   <script>
-    var _0xdf2 = [atob("YTd5cg=="),atob("YjMxZDY3YjczMmI2YmI2ZjY2Y2E4ZjljMDMzYjk3YzE="),atob("YWFyYXYxMjM="),atob("aHR0cHM6Ly9hN3lyc2hpdHZjLWRlZmF1bHQtcnRkYi5hc2lhLXNvdXRoZWFzdDEuZmlyZWJhc2VkYXRhYmFzZS5hcHAvY3VycmVudF9tb29kLmpzb24="),atob("aHR0cHM6Ly9hN3lyc2hpdHZjLWRlZmF1bHQtcnRkYi5hc2lhLXNvdXRoZWFzdDEuZmlyZWJhc2VkYXRhYmFzZS5hcHAvcmVjZW50X2hpc3RvcnkuanNvbg==")];
-    var LASTFM_USERNAME = _0xdf2[0];
-    var LASTFM_API_KEY = _0xdf2[1];
-    var ADMIN_PASSCODE = _0xdf2[2];
-    var RTDB_MOOD_URL = _0xdf2[3];
-    var RTDB_HISTORY_URL = _0xdf2[4];
+    var ADMIN_PASSCODE = "aarav123";
+    var RTDB_MOOD_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_mood.json";
+    var RTDB_CURRENT_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_track.json";
+    var RTDB_HISTORY_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/recent_history.json";
     var CLEAN_FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>";
 
     function runClock() {
-      try {
-        var now = new Date();
-        var clockEl = document.getElementById('clock');
-        if (clockEl) {
-          clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-        }
-      } catch (e) {}
+      var now = new Date();
+      var clockEl = document.getElementById('clock');
+      if (clockEl) {
+        clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
     }
     setInterval(runClock, 1000);
     runClock();
@@ -391,100 +385,55 @@
     var statusInputGroup = document.getElementById("statusInputGroup");
     var statusElem = document.getElementById("liveStatusText");
 
-    if (toggleEditBtn) {
-      toggleEditBtn.addEventListener("click", function() {
-        try {
-          if (statusInputGroup.classList.contains("active")) {
-            statusInputGroup.classList.remove("active");
-            toggleEditBtn.innerText = "Edit Mood 🔒";
-          } else {
-            var pass = prompt("Enter Admin Secret Key to edit mood:");
-            if (pass === ADMIN_PASSCODE) {
-              statusInputGroup.classList.add("active");
-              toggleEditBtn.innerText = "Close ✖";
-            } else if (pass !== null) {
-              alert("Incorrect Passcode!");
-            }
-          }
-        } catch(e){}
-      });
-    }
+    toggleEditBtn.addEventListener("click", function() {
+      if (statusInputGroup.classList.contains("active")) {
+        statusInputGroup.classList.remove("active");
+        toggleEditBtn.innerText = "Edit Mood 🔒";
+      } else {
+        var pass = prompt("Enter Admin Secret Key to edit mood:");
+        if (pass === ADMIN_PASSCODE) {
+          statusInputGroup.classList.add("active");
+          toggleEditBtn.innerText = "Close ✖";
+        } else if (pass !== null) {
+          alert("Incorrect Passcode!");
+        }
+      }
+    });
 
-    function updateCustomStatus(text) {
-      if (!text || !text.trim()) return;
-      var cleanText = text.trim();
+    document.getElementById("updateStatusBtn").addEventListener("click", function() {
+      var input = document.getElementById("statusInput");
+      if (!input || !input.value.trim()) return;
+      var cleanText = input.value.trim();
       fetch(RTDB_MOOD_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: cleanText, updatedAt: new Date().toISOString() })
       }).then(function() {
-        if (statusElem) statusElem.innerText = cleanText;
-        var inp = document.getElementById("statusInput");
-        if (inp) inp.value = "";
-        if (statusInputGroup) statusInputGroup.classList.remove("active");
-        if (toggleEditBtn) toggleEditBtn.innerText = "Edit Mood 🔒";
-      }).catch(function(e){});
-    }
-
-    var updateBtn = document.getElementById("updateStatusBtn");
-    if (updateBtn) {
-      updateBtn.addEventListener("click", function() {
-        var input = document.getElementById("statusInput");
-        if (input) updateCustomStatus(input.value);
+        statusElem.innerText = cleanText;
+        input.value = "";
+        statusInputGroup.classList.remove("active");
+        toggleEditBtn.innerText = "Edit Mood 🔒";
       });
-    }
+    });
 
     function fetchUniversalMood() {
-      try {
-        fetch(RTDB_MOOD_URL)
-          .then(function(res){ return res.json(); })
-          .then(function(data){
-            if (data && data.text && statusElem) {
-              statusElem.innerText = data.text;
-            }
-          })
-          .catch(function(e){});
-      } catch(e){}
-    }
-
-    function fetchArtwork(title, artist, rawArt, callback) {
-      try {
-        if (rawArt && rawArt.indexOf("2a9b3a5c119d2a7156f7c70c778c3194") === -1 && rawArt.indexOf("star") === -1) {
-          callback(rawArt);
-          return;
-        }
-        var cleanT = (title || "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/from\s+["'].*?["']/gi, "").replace(/feat\.?|ft\.?/gi, "").trim();
-        var cleanA = (artist || "").split(/&|,/)[0].trim();
-        var query = encodeURIComponent(cleanT + " " + cleanA);
-
-        fetch("https://itunes.apple.com/search?term=" + query + "&entity=song&limit=1")
-          .then(function(res){ return res.json(); })
-          .then(function(data){
-            if (data && data.results && data.results.length > 0 && data.results[0].artworkUrl100) {
-              callback(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
-            } else {
-              callback(CLEAN_FALLBACK_SVG);
-            }
-          })
-          .catch(function(){
-            callback(CLEAN_FALLBACK_SVG);
-          });
-      } catch(e) {
-        callback(CLEAN_FALLBACK_SVG);
-      }
+      fetch(RTDB_MOOD_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data && data.text && statusElem) statusElem.innerText = data.text;
+        }).catch(function() {});
     }
 
     function formatTimeStr(timestamp) {
       if (!timestamp) return "--:--";
-      var d = new Date(timestamp);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
     }
 
     function renderHistoryUI(historyArray, isCurrentlyPlaying) {
       var historyContainer = document.getElementById('vibeHistoryList');
       if (!historyContainer) return;
       if (!historyArray || historyArray.length === 0) {
-        historyContainer.innerHTML = '<div class="vibe-item"><div class="track-info-sm" style="flex:1;"><h4>No recent history yet</h4></div></div>';
+        historyContainer.innerHTML = '<div class="vibe-item"><div class="track-info-sm" style="flex:1;"><h4>No recent history yet</h4><p>Play a song on Apple Music with Discord RPC!</p></div></div>';
         return;
       }
       var html = "";
@@ -492,12 +441,10 @@
         var item = historyArray[i];
         var startStr = formatTimeStr(item.startTime);
         var endStr = formatTimeStr(item.endTime);
-        var timeHtml = "";
-        if (i === 0 && isCurrentlyPlaying) {
-          timeHtml = '<div>' + startStr + '</div><div class="now">- Now</div>';
-        } else {
-          timeHtml = '<div>' + startStr + '</div><div>- ' + endStr + '</div>';
-        }
+        var timeHtml = (i === 0 && isCurrentlyPlaying)
+          ? '<div>' + startStr + '</div><div class="now">- Now</div>'
+          : '<div>' + startStr + '</div><div>- ' + endStr + '</div>';
+
         html += '<div class="vibe-item">' +
                   '<img class="album-art-sm" src="' + (item.art || CLEAN_FALLBACK_SVG) + '" alt=""/>' +
                   '<div class="track-info-sm" style="flex: 1;">' +
@@ -510,92 +457,44 @@
       historyContainer.innerHTML = html;
     }
 
-    function pushToFirebaseHistoryStack(newTrack, isNowPlaying) {
-      fetch(RTDB_HISTORY_URL)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          var historyList = Array.isArray(data) ? data : [];
-          var isDuplicate = historyList.length > 0 && historyList[0].title === newTrack.title && historyList[0].artist === newTrack.artist;
-          if (isDuplicate) {
-            if (!historyList[0].startTime) historyList[0].startTime = Date.now();
-            historyList[0].endTime = Date.now();
-            var lastUpdate = historyList[0]._lastDbUpdate || 0;
-            if (Date.now() - lastUpdate > 45000) {
-              historyList[0]._lastDbUpdate = Date.now();
-              fetch(RTDB_HISTORY_URL, { method: 'PUT', body: JSON.stringify(historyList) });
-            }
-            renderHistoryUI(historyList, isNowPlaying);
-          } else {
-            if (historyList.length > 0) {
-              historyList[0].endTime = Date.now();
-            }
-            fetchArtwork(newTrack.title, newTrack.artist, newTrack.rawArt, function(resolvedArt) {
-              newTrack.art = resolvedArt;
-              delete newTrack.rawArt;
-              newTrack.startTime = Date.now();
-              newTrack.endTime = Date.now();
-              newTrack._lastDbUpdate = Date.now();
-              historyList.unshift(newTrack);
-              if (historyList.length > 10) {
-                historyList = historyList.slice(0, 10);
-              }
-              fetch(RTDB_HISTORY_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(historyList)
-              }).then(function() {
-                renderHistoryUI(historyList, isNowPlaying);
-              }).catch(function(){});
-            });
-          }
-        })
-        .catch(function() {
-          renderHistoryUI([], false);
-        });
-    }
-
-    function checkLiveLastFmTrack() {
+    async function syncLiveVibe() {
       try {
-        var url = "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=" + LASTFM_USERNAME + "&api_key=" + LASTFM_API_KEY + "&format=json&limit=1&_=" + Date.now();
-        fetch(url)
-          .then(function(res){ return res.json(); })
-          .then(function(data){
-            try {
-              if (!data || !data.recenttracks || !data.recenttracks.track || data.recenttracks.track.length === 0) return;
-              var current = data.recenttracks.track[0];
-              var title = current.name || "Unknown Track";
-              var artist = (current.artist && current.artist['#text']) ? current.artist['#text'] : "Unknown Artist";
-              var rawArt = (current.image && current.image.length > 0) ? current.image[current.image.length - 1]['#text'] : "";
-              var isNowPlaying = current['@attr'] && current['@attr'].nowplaying === "true";
-              var badge = document.getElementById('statusBadge');
-              var titleEl = document.getElementById('currentTitle');
-              var artistEl = document.getElementById('currentArtist');
-              var artEl = document.getElementById('currentArt');
-              if (badge) badge.innerText = isNowPlaying ? "NOW PLAYING" : "LAST PLAYED";
-              if (titleEl) titleEl.innerText = title;
-              if (artistEl) artistEl.innerText = artist;
-              fetchArtwork(title, artist, rawArt, function(imgSrc){
-                if (artEl) artEl.src = imgSrc;
-              });
-              pushToFirebaseHistoryStack({ title: title, artist: artist, rawArt: rawArt }, isNowPlaying);
-            } catch(innerErr) {}
-          })
-          .catch(function(err){});
-      } catch(outerErr) {}
+        const [currRes, histRes] = await Promise.all([
+          fetch(RTDB_CURRENT_URL),
+          fetch(RTDB_HISTORY_URL)
+        ]);
+        const current = await currRes.json();
+        const history = await histRes.json();
+
+        const badge = document.getElementById('statusBadge');
+        const dot = document.getElementById('badgeDot');
+        const titleEl = document.getElementById('currentTitle');
+        const artistEl = document.getElementById('currentArtist');
+        const artEl = document.getElementById('currentArt');
+
+        if (current && current.title) {
+          badge.innerText = current.isPlaying ? "NOW PLAYING" : "LAST PLAYED";
+          dot.style.backgroundColor = current.isPlaying ? "#66fcf1" : "#6e6e7a";
+          dot.style.boxShadow = current.isPlaying ? "0 0 8px #66fcf1" : "none";
+          titleEl.innerText = current.title;
+          artistEl.innerText = current.artist || "Unknown Artist";
+          artEl.src = current.art || CLEAN_FALLBACK_SVG;
+          renderHistoryUI(Array.isArray(history) ? history : [], current.isPlaying);
+        } else {
+          badge.innerText = "OFFLINE / IDLE";
+          dot.style.backgroundColor = "#6e6e7a";
+          dot.style.boxShadow = "none";
+          titleEl.innerText = "Nothing playing rn";
+          artistEl.innerText = "Chilling away from music";
+          renderHistoryUI(Array.isArray(history) ? history : [], false);
+        }
+      } catch (e) {}
     }
 
     fetchUniversalMood();
-    checkLiveLastFmTrack();
-
-    fetch(RTDB_HISTORY_URL)
-      .then(function(res){ return res.json(); })
-      .then(function(data){
-        if (Array.isArray(data)) renderHistoryUI(data, false);
-      })
-      .catch(function(){});
-
+    syncLiveVibe();
     setInterval(fetchUniversalMood, 5000);
-    setInterval(checkLiveLastFmTrack, 6000);
+    setInterval(syncLiveVibe, 4000);
   </script>
 </body>
 </html>
