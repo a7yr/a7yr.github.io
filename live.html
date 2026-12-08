@@ -340,13 +340,13 @@
     <div class="card now-playing-card">
       <div class="badge">
         <span class="badge-dot" id="badgeDot"></span>
-        <span id="statusBadge">NOW PLAYING</span>
+        <span id="statusBadge">FETCHING VIBE</span>
       </div>
       <div class="track-main">
         <img id="currentArt" class="album-art-lg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>" alt="" />
         <div class="track-info-lg">
           <h2 id="currentTitle">Fetching Vibe...</h2>
-          <p id="currentArtist">Live track loading</p>
+          <p id="currentArtist">Connecting to Discord RPC...</p>
         </div>
       </div>
     </div>
@@ -365,9 +365,9 @@
   </div>
 
   <script>
+    var DISCORD_USER_ID = "1361388932880666634";
     var ADMIN_PASSCODE = "aarav123";
     var RTDB_MOOD_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_mood.json";
-    var RTDB_CURRENT_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_track.json";
     var RTDB_HISTORY_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/recent_history.json";
     var CLEAN_FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>";
 
@@ -381,6 +381,7 @@
     setInterval(runClock, 1000);
     runClock();
 
+    // Mood Editor
     var toggleEditBtn = document.getElementById("toggleEditBtn");
     var statusInputGroup = document.getElementById("statusInputGroup");
     var statusElem = document.getElementById("liveStatusText");
@@ -424,6 +425,39 @@
         }).catch(function() {});
     }
 
+    function resolveDiscordArt(act) {
+      if (act && act.assets && act.assets.large_image) {
+        var img = act.assets.large_image;
+        if (img.startsWith("mp:external/")) {
+          return "https://" + img.replace(/^mp:external\/[^/]+\/https\//, "");
+        } else if (img.startsWith("spotify:")) {
+          return "https://i.scdn.co/image/" + img.replace("spotify:", "");
+        } else if (act.application_id) {
+          return "https://cdn.discordapp.com/app-assets/" + act.application_id + "/" + img + ".png";
+        }
+      }
+      return "";
+    }
+
+    function fetchItunesArt(title, artist, callback) {
+      var cleanT = (title || "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/feat\.?|ft\.?/gi, "").trim();
+      var cleanA = (artist || "").split(/&|,/)[0].trim();
+      var query = encodeURIComponent(cleanT + " " + cleanA);
+
+      fetch("https://itunes.apple.com/search?term=" + query + "&entity=song&limit=1")
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data && data.results && data.results.length > 0 && data.results[0].artworkUrl100) {
+            callback(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
+          } else {
+            callback(CLEAN_FALLBACK_SVG);
+          }
+        })
+        .catch(function() {
+          callback(CLEAN_FALLBACK_SVG);
+        });
+    }
+
     function formatTimeStr(timestamp) {
       if (!timestamp) return "--:--";
       return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
@@ -433,7 +467,7 @@
       var historyContainer = document.getElementById('vibeHistoryList');
       if (!historyContainer) return;
       if (!historyArray || historyArray.length === 0) {
-        historyContainer.innerHTML = '<div class="vibe-item"><div class="track-info-sm" style="flex:1;"><h4>No recent history yet</h4><p>Play a song on Apple Music with Discord RPC!</p></div></div>';
+        historyContainer.innerHTML = '<div class="vibe-item"><div class="track-info-sm" style="flex:1;"><h4>No recent history yet</h4><p>Play a song on Mochy / Apple Music!</p></div></div>';
         return;
       }
       var html = "";
@@ -457,44 +491,123 @@
       historyContainer.innerHTML = html;
     }
 
-    async function syncLiveVibe() {
-      try {
-        const [currRes, histRes] = await Promise.all([
-          fetch(RTDB_CURRENT_URL),
-          fetch(RTDB_HISTORY_URL)
-        ]);
-        const current = await currRes.json();
-        const history = await histRes.json();
+    function pushToFirebaseHistory(title, artist, artUrl) {
+      fetch(RTDB_HISTORY_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          var historyList = Array.isArray(data) ? data : [];
+          var isSame = historyList.length > 0 && historyList[0].title === title && historyList[0].artist === artist;
 
-        const badge = document.getElementById('statusBadge');
-        const dot = document.getElementById('badgeDot');
-        const titleEl = document.getElementById('currentTitle');
-        const artistEl = document.getElementById('currentArtist');
-        const artEl = document.getElementById('currentArt');
+          if (isSame) {
+            historyList[0].endTime = Date.now();
+            var lastDb = historyList[0]._lastDb || 0;
+            if (Date.now() - lastDb > 45000) {
+              historyList[0]._lastDb = Date.now();
+              fetch(RTDB_HISTORY_URL, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(historyList)
+              });
+            }
+            renderHistoryUI(historyList, true);
+          } else {
+            if (historyList.length > 0) historyList[0].endTime = Date.now();
+            historyList.unshift({
+              title: title,
+              artist: artist,
+              art: artUrl,
+              startTime: Date.now(),
+              endTime: Date.now(),
+              _lastDb: Date.now()
+            });
+            if (historyList.length > 10) historyList = historyList.slice(0, 10);
 
-        if (current && current.title) {
-          badge.innerText = current.isPlaying ? "NOW PLAYING" : "LAST PLAYED";
-          dot.style.backgroundColor = current.isPlaying ? "#66fcf1" : "#6e6e7a";
-          dot.style.boxShadow = current.isPlaying ? "0 0 8px #66fcf1" : "none";
-          titleEl.innerText = current.title;
-          artistEl.innerText = current.artist || "Unknown Artist";
-          artEl.src = current.art || CLEAN_FALLBACK_SVG;
-          renderHistoryUI(Array.isArray(history) ? history : [], current.isPlaying);
-        } else {
-          badge.innerText = "OFFLINE / IDLE";
-          dot.style.backgroundColor = "#6e6e7a";
-          dot.style.boxShadow = "none";
-          titleEl.innerText = "Nothing playing rn";
-          artistEl.innerText = "Chilling away from music";
-          renderHistoryUI(Array.isArray(history) ? history : [], false);
-        }
-      } catch (e) {}
+            fetch(RTDB_HISTORY_URL, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(historyList)
+            }).then(function() {
+              renderHistoryUI(historyList, true);
+            });
+          }
+        })
+        .catch(function() {});
+    }
+
+    function checkLanyardVibe() {
+      fetch("https://api.lanyard.rest/v1/users/" + DISCORD_USER_ID)
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          var badge = document.getElementById('statusBadge');
+          var dot = document.getElementById('badgeDot');
+          var titleEl = document.getElementById('currentTitle');
+          var artistEl = document.getElementById('currentArtist');
+          var artEl = document.getElementById('currentArt');
+
+          if (!json || !json.success || !json.data) {
+            badge.innerText = "JOIN LANYARD SERVER";
+            titleEl.innerText = "Not connected to Lanyard";
+            artistEl.innerText = "Join discord.gg/lanyard on Discord";
+            return;
+          }
+
+          var activities = json.data.activities || [];
+          var musicAct = activities.find(function(act) {
+            return act.type === 2 ||
+              (act.name && /mochy|apple music|spotify|music|cider/i.test(act.name)) ||
+              (act.type !== 4 && act.details && act.state);
+          });
+
+          if (musicAct) {
+            var title = musicAct.details || musicAct.name || "Unknown Track";
+            var artist = musicAct.state || "Unknown Artist";
+            var rpcArt = resolveDiscordArt(musicAct);
+
+            badge.innerText = "NOW PLAYING • " + (musicAct.name || "MOCHY").toUpperCase();
+            dot.style.backgroundColor = "#66fcf1";
+            dot.style.boxShadow = "0 0 8px #66fcf1";
+            titleEl.innerText = title;
+            artistEl.innerText = artist;
+
+            if (rpcArt) {
+              artEl.src = rpcArt;
+              pushToFirebaseHistory(title, artist, rpcArt);
+            } else {
+              fetchItunesArt(title, artist, function(itunesUrl) {
+                artEl.src = itunesUrl;
+                pushToFirebaseHistory(title, artist, itunesUrl);
+              });
+            }
+          } else {
+            // Agar abhi gaana nahi baj raha toh history se last played dikhao
+            fetch(RTDB_HISTORY_URL)
+              .then(function(r) { return r.json(); })
+              .then(function(hist) {
+                var list = Array.isArray(hist) ? hist : [];
+                renderHistoryUI(list, false);
+                dot.style.backgroundColor = "#6e6e7a";
+                dot.style.boxShadow = "none";
+
+                if (list.length > 0) {
+                  badge.innerText = "LAST PLAYED";
+                  titleEl.innerText = list[0].title;
+                  artistEl.innerText = list[0].artist;
+                  artEl.src = list[0].art || CLEAN_FALLBACK_SVG;
+                } else {
+                  badge.innerText = "OFFLINE / IDLE";
+                  titleEl.innerText = "Nothing playing rn";
+                  artistEl.innerText = "Chilling away from music";
+                }
+              });
+          }
+        })
+        .catch(function() {});
     }
 
     fetchUniversalMood();
-    syncLiveVibe();
+    checkLanyardVibe();
     setInterval(fetchUniversalMood, 5000);
-    setInterval(syncLiveVibe, 4000);
+    setInterval(checkLanyardVibe, 4000);
   </script>
 </body>
 </html>
