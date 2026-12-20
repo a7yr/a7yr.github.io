@@ -800,49 +800,84 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    // Automatic Poster Fetcher via iTunes JSONP (no CORS block, no API key)
-    function fetchAutoPoster(item) {
+    function fetchItunesJSONP(query, media) {
       return new Promise((resolve) => {
-        const cacheKey = `marvel_poster_${item.id}`;
-        if (state.posters[item.id]) return resolve(state.posters[item.id]);
-
-        const cached = localStorage.getItem(cacheKey);
-        if (cached && cached.startsWith("http")) return resolve(cached);
-
-        const cleanTitle = item.title
-          .replace(/\(.*?\)/g, "")
-          .replace(/Season\s+\d+(–\d+)?/gi, "")
-          .replace(/Seasons\s+\d+(–\d+)?/gi, "")
-          .replace(/One-Shot/gi, "")
-          .replace(/\*+/g, "")
-          .trim();
-
-        const isSeries = item.tags.includes("series");
-        const media = isSeries ? "tvShow" : "movie";
-        const cbName = `itunes_cb_${item.id}_${Date.now()}`;
+        const cbName = `itunes_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, 5000);
 
-        window[cbName] = (data) => {
+        function cleanup() {
+          clearTimeout(timer);
           delete window[cbName];
           script.remove();
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
           if (data?.results?.[0]?.artworkUrl100) {
-            const hiRes = data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
-            localStorage.setItem(cacheKey, hiRes);
-            resolve(hiRes);
+            resolve(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
           } else {
-            resolve(FALLBACK_POSTER);
+            resolve(null);
           }
         };
 
         script.onerror = () => {
-          delete window[cbName];
-          script.remove();
-          resolve(FALLBACK_POSTER);
+          cleanup();
+          resolve(null);
         };
 
-        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=${media}&limit=1&callback=${cbName}`;
+        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=${media}&limit=1&callback=${cbName}`;
         document.body.appendChild(script);
       });
+    }
+
+    async function fetchWikipediaPoster(title) {
+      try {
+        const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=500&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const pages = data?.query?.pages;
+        if (pages) {
+          const firstKey = Object.keys(pages)[0];
+          if (pages[firstKey]?.thumbnail?.source) {
+            return pages[firstKey].thumbnail.source;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    // Automatic 3-layer Poster Fetcher (Manual -> Cache -> iTunes JSONP -> Wikipedia API -> Fallback)
+    async function fetchAutoPoster(item) {
+      const cacheKey = `marvel_poster_v2_${item.id}`;
+      if (state.posters[item.id]) return state.posters[item.id];
+
+      const cached = localStorage.getItem(cacheKey);
+      if (cached && cached.startsWith("http")) return cached;
+
+      const cleanTitle = item.title
+        .replace(/\(.*?\)/g, "")
+        .replace(/Season\s+\d+(–\d+)?/gi, "")
+        .replace(/Seasons\s+\d+(–\d+)?/gi, "")
+        .replace(/One-Shot/gi, "")
+        .replace(/\*+/g, "")
+        .trim();
+
+      const isSeries = item.tags.includes("series");
+      const media = isSeries ? "tvShow" : "movie";
+
+      let url = await fetchItunesJSONP(cleanTitle, media);
+      if (!url) url = await fetchItunesJSONP(cleanTitle, "all");
+      if (!url) url = await fetchWikipediaPoster(cleanTitle);
+
+      if (url) {
+        localStorage.setItem(cacheKey, url);
+        return url;
+      }
+      return FALLBACK_POSTER;
     }
 
     // Easter Egg: Click title 6 times to trigger Admin Mode
@@ -969,7 +1004,7 @@
             state.posters[active.item.id] = url.trim();
           } else {
             delete state.posters[active.item.id];
-            localStorage.removeItem(`marvel_poster_${active.item.id}`);
+            localStorage.removeItem(`marvel_poster_v2_${active.item.id}`);
           }
           lastFetchedHeroId = null;
           saveState();
