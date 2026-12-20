@@ -611,6 +611,7 @@
 
   <script>
     const ADMIN_PASSCODE = "aarav123";
+    const OMDB_KEY = "YOUR_FREE_OMDB_KEY"; // Get free key at omdbapi.com/apikey.aspx
     const FIREBASE_MARVEL_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/marvel_data.json";
     const FALLBACK_POSTER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='78' height='116' viewBox='0 0 78 116'><rect width='78' height='116' fill='%2316161c'/><text x='50%25' y='52%25' fill='%234a4a55' font-family='sans-serif' font-size='11' font-weight='700' text-anchor='middle'>POSTER</text></svg>";
 
@@ -800,60 +801,15 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    function fetchItunesJSONP(query, entity, targetTitle) {
-      return new Promise((resolve) => {
-        const cbName = `itunes_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-        const script = document.createElement("script");
-        const timer = setTimeout(() => {
-          cleanup();
-          resolve(null);
-        }, 5000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          const results = data?.results || [];
-          if (results.length === 0) return resolve(null);
-
-          const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-          const want = norm(targetTitle);
-
-          // 1. Exact match
-          let match = results.find(r => norm(r.trackName || r.collectionName || "") === want);
-          // 2. Starts with title (e.g. "Iron Man (2008)")
-          if (!match) match = results.find(r => norm(r.trackName || r.collectionName || "").startsWith(want));
-          // 3. Contains title
-          if (!match) match = results.find(r => norm(r.trackName || r.collectionName || "").includes(want));
-
-          if (match?.artworkUrl100) {
-            resolve(match.artworkUrl100.replace("100x100bb", "600x600bb"));
-          } else {
-            resolve(null);
-          }
-        };
-
-        script.onerror = () => {
-          cleanup();
-          resolve(null);
-        };
-
-        const media = entity === "tvSeason" ? "tvShow" : "movie";
-        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&country=US&media=${media}&entity=${entity}&limit=10&callback=${cbName}`;
-        document.body.appendChild(script);
-      });
-    }
-
     async function fetchAutoPoster(item) {
-      const cacheKey = `marvel_poster_v4_${item.id}`;
+      const cacheKey = `marvel_poster_v5_${item.id}`;
       if (state.posters[item.id]) return state.posters[item.id];
 
       const cached = localStorage.getItem(cacheKey);
       if (cached && cached.startsWith("http")) return cached;
+
+      const yearMatch = item.title.match(/\b(19|20)\d{2}\b/);
+      const year = yearMatch ? yearMatch[0] : "";
 
       const cleanTitle = item.title
         .replace(/\(.*?\)/g, "")
@@ -864,15 +820,34 @@
         .trim();
 
       const isSeries = item.tags.includes("series");
-      const entity = isSeries ? "tvSeason" : "movie";
 
-      let url = await fetchItunesJSONP(cleanTitle, entity, cleanTitle);
-      if (!url && !isSeries) url = await fetchItunesJSONP(`${cleanTitle} Marvel`, entity, cleanTitle);
-
-      if (url) {
-        localStorage.setItem(cacheKey, url);
-        return url;
+      // 1. OMDb (exact title + year)
+      if (OMDB_KEY && OMDB_KEY !== "b9e68769") {
+        try {
+          const type = isSeries ? "series" : "movie";
+          const yParam = year ? `&y=${year}` : "";
+          const res = await fetch(`https://www.omdbapi.com/?apikey=${OMDB_KEY}&t=${encodeURIComponent(cleanTitle)}&type=${type}${yParam}`);
+          const data = await res.json();
+          if (data?.Poster && data.Poster.startsWith("http")) {
+            localStorage.setItem(cacheKey, data.Poster);
+            return data.Poster;
+          }
+        } catch (e) {}
       }
+
+      // 2. Fallback for TV Series via TVmaze (no API key needed)
+      if (isSeries) {
+        try {
+          const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(cleanTitle)}`);
+          const data = await res.json();
+          const img = data?.image?.original || data?.image?.medium;
+          if (img) {
+            localStorage.setItem(cacheKey, img);
+            return img;
+          }
+        } catch (e) {}
+      }
+
       return FALLBACK_POSTER;
     }
 
@@ -1000,7 +975,7 @@
             state.posters[active.item.id] = url.trim();
           } else {
             delete state.posters[active.item.id];
-            localStorage.removeItem(`marvel_poster_v4_${active.item.id}`);
+            localStorage.removeItem(`marvel_poster_v5_${active.item.id}`);
           }
           lastFetchedHeroId = null;
           saveState();
