@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marvel Watchlist — a7yr</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    :root {
+      --bg: #070709;
+      --surface: #111114;
+      --surface-hover: #18181d;
+      --border: #23232a;
+      --text: #f1f1f4;
+      --muted: #8a8a96;
+      --accent: #66fcf1;
+      --accent-dim: rgba(102, 252, 241, 0.12);
+      --danger: #f87171;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 36px 14px 80px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .admin-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(102, 252, 241, 0.3);
+      display: none;
+      cursor: pointer;
+    }
+    .admin-pill.active { display: inline-flex; align-items: center; gap: 5px; }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      user-select: none;
+      cursor: pointer;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Progress Block */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+    }
+
+    .progress-top strong {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .progress-top span {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #1c1c22;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: #0c0c0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-pill .num {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Currently Watching Hero */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .hero-poster {
+      width: 78px;
+      height: 116px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1a1a20;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .hero-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .hero-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #18181f;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #22222b; }
+    .btn-primary {
+      background: var(--accent);
+      color: #050505;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Horizontal Up Next Rail */
+    .rail-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rail-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .rail {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #2c2c35 transparent;
+    }
+
+    .rail-item {
+      min-width: 145px;
+      max-width: 145px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rail-item .r-num {
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .rail-item .r-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .rail-item .r-sec {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    /* Filters & Search */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--text);
+      color: #070709;
+      border-color: var(--text);
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Accordions */
+    .sections-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .acc-header {
+      padding: 13px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .acc-header:hover { background: var(--surface-hover); }
+
+    .acc-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .acc-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .acc-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .acc-count {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mini-track {
+      width: 44px;
+      height: 5px;
+      background: #1f1f26;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+
+    .acc-chevron {
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .accordion.open .acc-chevron { transform: rotate(180deg); }
+
+    .acc-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    .accordion.open .acc-body { display: flex; flex-direction: column; gap: 4px; }
+
+    /* Item Rows */
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 8px;
+      border-radius: 8px;
+      transition: background 0.12s;
+    }
+    .item-row:hover { background: var(--surface-hover); }
+
+    .checkbox {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid #3f3f4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      color: #050505;
+      background: transparent;
+      cursor: default;
+    }
+    body.admin-mode .checkbox { cursor: pointer; }
+    .item-row.watched .checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-title {
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .item-row.watched .item-title {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .item-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1b1b22;
+      color: #b0b0bc;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .tag.watching {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+    .tag.upcoming {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+    }
+
+    .item-rating {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: none;
+      gap: 4px;
+    }
+    body.admin-mode .row-actions { display: flex; }
+
+    .icon-btn {
+      background: #1a1a21;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--text); border-color: #3f3f4a; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #18181f;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 99;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="top-nav">
+        <a href="live.html" class="back-link">← Back to Live Vibe</a>
+        <span id="adminBadge" class="admin-pill" title="Click to lock admin mode">ADMIN ON • Lock</span>
+      </div>
+      <h1 id="easterEggTitle">Marvel Master Watchlist</h1>
+      <p class="subtitle">120 movies, series &amp; one-shots across 18 sections.</p>
+    </header>
+
+    <div class="progress-box">
+      <div class="progress-top">
+        <strong id="progressLabel">0 / 120 Watched</strong>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="progressBar"></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="num" id="statWatched">0</div>
+          <div class="lbl">Watched</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statLeft">120</div>
+          <div class="lbl">Left</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statPct">0%</div>
+          <div class="lbl">Complete</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card" id="heroCard">
+      <img id="heroPoster" class="hero-poster" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='78' height='116' viewBox='0 0 78 116'><rect width='78' height='116' fill='%2316161c'/><text x='50%25' y='52%25' fill='%234a4a55' font-family='sans-serif' font-size='11' font-weight='700' text-anchor='middle'>POSTER</text></svg>" alt="Poster" />
+      <div class="hero-info">
+        <div class="eyebrow" id="heroStatus">UP NEXT</div>
+        <div class="hero-title" id="heroTitle">Iron Man (2008)</div>
+        <div class="hero-meta" id="heroMeta">Section 1 — MCU Phase 1 • #1</div>
+        <div class="hero-actions" id="heroAdminActions" style="display:none;">
+          <button class="btn btn-primary" id="heroMarkWatchedBtn">Mark Watched</button>
+          <button class="btn" id="heroSetPosterBtn">Set Poster URL</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-header">Up Next Queue</div>
+      <div class="rail" id="upNextRail"></div>
+    </div>
+
+    <div class="controls">
+      <div class="filter-row" id="filterRow">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="watched">Watched</button>
+        <button class="chip" data-filter="unwatched">Unwatched</button>
+        <button class="chip" data-filter="series">Series</button>
+        <button class="chip" data-filter="upcoming">Upcoming</button>
+      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search movie or series..." />
+    </div>
+
+    <div class="sections-list" id="sectionsContainer"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ADMIN_PASSCODE = "aarav123";
+    const FIREBASE_MARVEL_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/marvel_data.json";
+    const FALLBACK_POSTER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='78' height='116' viewBox='0 0 78 116'><rect width='78' height='116' fill='%2316161c'/><text x='50%25' y='52%25' fill='%234a4a55' font-family='sans-serif' font-size='11' font-weight='700' text-anchor='middle'>POSTER</text></svg>";
+
+    const SECTIONS = [
+      { id: 1, title: "SECTION 1 — MCU PHASE 1", items: [
+        [1, "Iron Man (2008)"],
+        [2, "The Incredible Hulk (2008)"],
+        [3, "Iron Man 2 (2010)"],
+        [4, "Thor (2011)"],
+        [5, "Captain America: The First Avenger (2011)"],
+        [6, "The Avengers (2012)"]
+      ]},
+      { id: 2, title: "SECTION 2 — MCU PHASE 2", items: [
+        [7, "Iron Man 3 (2013)"],
+        [8, "Thor: The Dark World (2013)"],
+        [9, "Captain America: The Winter Soldier (2014)"],
+        [10, "Guardians of the Galaxy (2014)"],
+        [11, "Avengers: Age of Ultron (2015)"],
+        [12, "Ant-Man (2015)"]
+      ]},
+      { id: 3, title: "SECTION 3 — MCU PHASE 3", items: [
+        [13, "Captain America: Civil War (2016)"],
+        [14, "Doctor Strange (2016)"],
+        [15, "Guardians of the Galaxy Vol. 2 (2017)"],
+        [16, "Spider-Man: Homecoming (2017)"],
+        [17, "Thor: Ragnarok (2017)"],
+        [18, "Black Panther (2018)"],
+        [19, "Avengers: Infinity War (2018)"],
+        [20, "Ant-Man and the Wasp (2018)"],
+        [21, "Captain Marvel (2019)"],
+        [22, "Avengers: Endgame (2019)"]
+      ]},
+      { id: 4, title: "SECTION 4 — MCU PHASE 4", items: [
+        [23, "WandaVision", "series"],
+        [24, "The Falcon and the Winter Soldier", "series"],
+        [25, "Loki Season 1", "series"],
+        [26, "Black Widow (2021)"],
+        [27, "What If...? Season 1", "series"],
+        [28, "Shang-Chi and the Legend of the Ten Rings"],
+        [29, "Eternals"],
+        [30, "Hawkeye", "series"],
+        [31, "Spider-Man: Far From Home (2019)"],
+        [32, "Spider-Man: No Way Home (2021)"],
+        [33, "Doctor Strange in the Multiverse of Madness"],
+        [34, "Moon Knight", "series"],
+        [35, "Ms. Marvel", "series"],
+        [36, "Thor: Love and Thunder"],
+        [37, "I Am Groot Seasons 1–2", "series"],
+        [38, "She-Hulk: Attorney at Law", "series"],
+        [39, "Werewolf by Night"],
+        [40, "The Guardians of the Galaxy Holiday Special"],
+        [41, "Black Panther: Wakanda Forever"]
+      ]},
+      { id: 5, title: "SECTION 5 — MCU PHASE 5", items: [
+        [42, "Ant-Man and the Wasp: Quantumania"],
+        [43, "Guardians of the Galaxy Vol. 3"],
+        [44, "Secret Invasion", "series"],
+        [45, "Loki Season 2", "series"],
+        [46, "The Marvels"],
+        [47, "What If...? Season 2", "series"],
+        [48, "Echo", "series"],
+        [49, "Deadpool & Wolverine"],
+        [50, "Agatha All Along", "series"],
+        [51, "What If...? Season 3", "series"],
+        [52, "Your Friendly Neighborhood Spider-Man Season 1", "series"],
+        [53, "Captain America: Brave New World"],
+        [54, "Daredevil: Born Again Season 1", "series"],
+        [55, "Thunderbolts*"],
+        [56, "Ironheart", "series"]
+      ]},
+      { id: 6, title: "SECTION 6 — MCU PHASE 6", items: [
+        [57, "Eyes of Wakanda", "series"],
+        [58, "Marvel Zombies", "series"],
+        [59, "Wonder Man", "series"],
+        [60, "The Fantastic Four: First Steps"],
+        [61, "Daredevil: Born Again Season 2", "series"],
+        [62, "The Punisher: One Last Kill"],
+        [63, "VisionQuest", "series"]
+      ]},
+      { id: 7, title: "SECTION 7 — TOBEY MAGUIRE SPIDER-MAN", items: [
+        [64, "Spider-Man (2002)"],
+        [65, "Spider-Man 2 (2004)"],
+        [66, "Spider-Man 3 (2007)"]
+      ]},
+      { id: 8, title: "SECTION 8 — ANDREW GARFIELD SPIDER-MAN", items: [
+        [67, "The Amazing Spider-Man (2012)"],
+        [68, "The Amazing Spider-Man 2 (2014)"]
+      ]},
+      { id: 9, title: "SECTION 9 — SPIDER-VERSE ANIMATED", items: [
+        [69, "Spider-Man: Into the Spider-Verse (2018)"],
+        [70, "Spider-Man: Across the Spider-Verse (2023)"],
+        [71, "Spider-Man: Beyond the Spider-Verse (upcoming)", "upcoming"]
+      ]},
+      { id: 10, title: "SECTION 10 — ORIGINAL X-MEN UNIVERSE", items: [
+        [72, "X-Men (2000)"],
+        [73, "X2: X-Men United (2003)"],
+        [74, "X-Men: The Last Stand (2006)"],
+        [75, "X-Men Origins: Wolverine (2009)"],
+        [76, "X-Men: First Class (2011)"],
+        [77, "The Wolverine (2013)"],
+        [78, "X-Men: Days of Future Past (2014)"],
+        [79, "X-Men: Apocalypse (2016)"],
+        [80, "X-Men: Dark Phoenix (2019)"],
+        [81, "The New Mutants (2020)"],
+        [82, "X-Men '97 Season 1", "series"],
+        [83, "X-Men '97 Season 2 (upcoming)", "series upcoming"]
+      ]},
+      { id: 11, title: "SECTION 11 — DEADPOOL", items: [
+        [84, "Deadpool (2016)"],
+        [85, "Deadpool 2 (2018)"],
+        [86, "Deadpool & Wolverine (2024)"]
+      ]},
+      { id: 12, title: "SECTION 12 — FANTASTIC FOUR LEGACY", items: [
+        [87, "Fantastic Four (2005)"],
+        [88, "Fantastic Four: Rise of the Silver Surfer (2007)"],
+        [89, "Fantastic Four (2015)"]
+      ]},
+      { id: 13, title: "SECTION 13 — VENOM UNIVERSE", items: [
+        [90, "Venom (2018)"],
+        [91, "Venom: Let There Be Carnage (2021)"],
+        [92, "Venom: The Last Dance (2024)"]
+      ]},
+      { id: 14, title: "SECTION 14 — OTHER SONY MARVEL", items: [
+        [93, "Morbius (2022)"],
+        [94, "Madame Web (2024)"],
+        [95, "Kraven the Hunter (2024)"]
+      ]},
+      { id: 15, title: "SECTION 15 — NETFLIX MARVEL", items: [
+        [96, "Daredevil Season 1", "series"],
+        [97, "Jessica Jones Season 1", "series"],
+        [98, "Daredevil Season 2", "series"],
+        [99, "Luke Cage Season 1", "series"],
+        [100, "Iron Fist Season 1", "series"],
+        [101, "The Defenders", "series"],
+        [102, "The Punisher Season 1", "series"],
+        [103, "Jessica Jones Season 2", "series"],
+        [104, "Luke Cage Season 2", "series"],
+        [105, "Iron Fist Season 2", "series"],
+        [106, "Daredevil Season 3", "series"],
+        [107, "The Punisher Season 2", "series"],
+        [108, "Jessica Jones Season 3", "series"]
+      ]},
+      { id: 16, title: "SECTION 16 — OTHER MARVEL SERIES", items: [
+        [109, "Agents of S.H.I.E.L.D. Seasons 1–7", "series"],
+        [110, "Agent Carter Seasons 1–2", "series"]
+      ]},
+      { id: 17, title: "SECTION 17 — MARVEL ONE-SHOTS AND BONUS", items: [
+        [111, "The Consultant"],
+        [112, "A Funny Thing Happened on the Way to Thor's Hammer"],
+        [113, "Item 47"],
+        [114, "Agent Carter One-Shot"],
+        [115, "All Hail the King"],
+        [116, "Team Thor Part 1"],
+        [117, "Team Thor Part 2"],
+        [118, "Team Darryl"]
+      ]},
+      { id: 18, title: "SECTION 18 — UPCOMING AVENGERS", items: [
+        [119, "Avengers: Doomsday (2026)", "upcoming"],
+        [120, "Avengers: Secret Wars (2027)", "upcoming"]
+      ]}
+    ];
+
+    const FLAT_ITEMS = [];
+    SECTIONS.forEach(sec => {
+      sec.items.forEach(([id, title, tags = ""]) => {
+        FLAT_ITEMS.push({ id, title, tags: tags.split(" ").filter(Boolean), sectionId: sec.id, sectionTitle: sec.title });
+      });
+    });
+
+    let state = {
+      watched: {},
+      ratings: {},
+      posters: {},
+      currentId: null
+    };
+
+    let openSections = new Set([1]);
+    let activeFilter = "all";
+    let searchQuery = "";
+    let isAdmin = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // Easter Egg: Click title 6 times to trigger Admin Mode
+    let eggClicks = 0;
+    let eggTimer = null;
+    document.getElementById("easterEggTitle").addEventListener("click", () => {
+      eggClicks++;
+      clearTimeout(eggTimer);
+      eggTimer = setTimeout(() => { eggClicks = 0; }, 1800);
+
+      if (eggClicks === 6) {
+        eggClicks = 0;
+        if (isAdmin) {
+          showToast("Admin already unlocked");
+          return;
+        }
+        const pass = prompt("Enter admin passcode:");
+        if (pass === ADMIN_PASSCODE) {
+          isAdmin = true;
+          document.body.classList.add("admin-mode");
+          document.getElementById("adminBadge").classList.add("active");
+          document.getElementById("heroAdminActions").style.display = "flex";
+          showToast("Admin mode unlocked");
+          render();
+        } else if (pass !== null) {
+          showToast("Wrong passcode");
+        }
+      }
+    });
+
+    document.getElementById("adminBadge").addEventListener("click", () => {
+      isAdmin = false;
+      document.body.classList.remove("admin-mode");
+      document.getElementById("adminBadge").classList.remove("active");
+      document.getElementById("heroAdminActions").style.display = "none";
+      showToast("Admin locked");
+    });
+
+    async function loadState() {
+      try {
+        const res = await fetch(FIREBASE_MARVEL_URL);
+        const data = await res.json();
+        if (data) {
+          state.watched = data.watched || {};
+          state.ratings = data.ratings || {};
+          state.posters = data.posters || {};
+          state.currentId = data.currentId || null;
+        }
+      } catch (e) {}
+      render();
+    }
+
+    async function saveState() {
+      try {
+        await fetch(FIREBASE_MARVEL_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {
+        showToast("Sync failed — check Firebase rules");
+      }
+    }
+
+    function getActiveItem() {
+      if (state.currentId && !state.watched[state.currentId]) {
+        const found = FLAT_ITEMS.find(i => i.id === state.currentId);
+        if (found) return { item: found, isWatching: true };
+      }
+      const next = FLAT_ITEMS.find(i => !state.watched[i.id]);
+      return next ? { item: next, isWatching: false } : null;
+    }
+
+    function render() {
+      const total = FLAT_ITEMS.length;
+      const watchedCount = FLAT_ITEMS.filter(i => state.watched[i.id]).length;
+      const leftCount = total - watchedCount;
+      const pct = Math.round((watchedCount / total) * 100);
+
+      document.getElementById("progressLabel").innerText = `${watchedCount} / ${total} Watched`;
+      document.getElementById("progressPct").innerText = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("statWatched").innerText = watchedCount;
+      document.getElementById("statLeft").innerText = leftCount;
+      document.getElementById("statPct").innerText = `${pct}%`;
+
+      // Hero card
+      const active = getActiveItem();
+      const heroTitle = document.getElementById("heroTitle");
+      const heroMeta = document.getElementById("heroMeta");
+      const heroStatus = document.getElementById("heroStatus");
+      const heroPoster = document.getElementById("heroPoster");
+
+      if (active) {
+        heroStatus.innerText = active.isWatching ? "CURRENTLY WATCHING" : "UP NEXT";
+        heroTitle.innerText = active.item.title;
+        heroMeta.innerText = `${active.item.sectionTitle.replace(/SECTION \d+ — /, "")} • #${active.item.id}`;
+        heroPoster.src = state.posters[active.item.id] || FALLBACK_POSTER;
+
+        document.getElementById("heroMarkWatchedBtn").onclick = () => {
+          state.watched[active.item.id] = true;
+          if (state.currentId === active.item.id) state.currentId = null;
+          saveState();
+          render();
+          showToast(`Marked watched: ${active.item.title}`);
+        };
+        document.getElementById("heroSetPosterBtn").onclick = () => {
+          const url = prompt("Paste poster image URL (leave blank to clear):", state.posters[active.item.id] || "");
+          if (url === null) return;
+          if (url.trim()) state.posters[active.item.id] = url.trim();
+          else delete state.posters[active.item.id];
+          saveState();
+          render();
+        };
+      } else {
+        heroStatus.innerText = "COMPLETE";
+        heroTitle.innerText = "All 120 items finished!";
+        heroMeta.innerText = "Wait for new Marvel releases.";
+        heroPoster.src = FALLBACK_POSTER;
+      }
+
+      // Up Next horizontal rail
+      const railEl = document.getElementById("upNextRail");
+      const queue = FLAT_ITEMS.filter(i => !state.watched[i.id] && (!active || i.id !== active.item.id)).slice(0, 6);
+      railEl.innerHTML = queue.length
+        ? queue.map(i => `
+            <div class="rail-item">
+              <div class="r-num">#${i.id}</div>
+              <div class="r-title">${i.title}</div>
+              <div class="r-sec">${i.sectionTitle.replace(/SECTION \d+ — /, "")}</div>
+            </div>
+          `).join("")
+        : `<div class="rail-item"><div class="r-title">Queue empty</div></div>`;
+
+      // Sections Accordion
+      const container = document.getElementById("sectionsContainer");
+      const q = searchQuery.trim().toLowerCase();
+
+      container.innerHTML = SECTIONS.map(sec => {
+        const secItems = FLAT_ITEMS.filter(i => i.sectionId === sec.id);
+        const secWatched = secItems.filter(i => state.watched[i.id]).length;
+        const secPct = Math.round((secWatched / secItems.length) * 100);
+
+        const filtered = secItems.filter(i => {
+          if (activeFilter === "watched" && !state.watched[i.id]) return false;
+          if (activeFilter === "unwatched" && state.watched[i.id]) return false;
+          if (activeFilter === "series" && !i.tags.includes("series")) return false;
+          if (activeFilter === "upcoming" && !i.tags.includes("upcoming")) return false;
+          if (q && !i.title.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) return "";
+        const isOpen = openSections.has(sec.id) || q.length > 0;
+
+        const rowsHtml = filtered.map(item => {
+          const isW = !!state.watched[item.id];
+          const isCurr = state.currentId === item.id && !isW;
+          const rating = state.ratings[item.id];
+          const tagHtml = [
+            isCurr ? `<span class="tag watching">Watching</span>` : "",
+            item.tags.includes("series") ? `<span class="tag">Series</span>` : "",
+            item.tags.includes("upcoming") ? `<span class="tag upcoming">Upcoming</span>` : ""
+          ].join("");
+
+          return `
+            <div class="item-row ${isW ? "watched" : ""}" data-id="${item.id}">
+              <div class="checkbox" data-action="toggle" data-id="${item.id}">${isW ? "✓" : ""}</div>
+              <div class="item-main">
+                <div class="item-title">${item.title}</div>
+                <div class="item-sub">
+                  <span>#${item.id}</span>
+                  ${tagHtml}
+                </div>
+              </div>
+              ${rating ? `<div class="item-rating">${rating}/10</div>` : ""}
+              <div class="row-actions">
+                <button class="icon-btn" data-action="watching" data-id="${item.id}" title="Set as Watching">▶</button>
+                <button class="icon-btn" data-action="rate" data-id="${item.id}" title="Rate">★</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="accordion ${isOpen ? "open" : ""}" data-sec="${sec.id}">
+            <div class="acc-header" data-acc="${sec.id}">
+              <div class="acc-title-wrap">
+                <div class="acc-title">${sec.title}</div>
+              </div>
+              <div class="acc-right">
+                <span class="acc-count">${secWatched}/${secItems.length}</span>
+                <div class="mini-track"><div class="mini-fill" style="width:${secPct}%"></div></div>
+                <span class="acc-chevron">▾</span>
+              </div>
+            </div>
+            <div class="acc-body">${rowsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event Delegation
+    document.getElementById("sectionsContainer").addEventListener("click", (e) => {
+      const accHeader = e.target.closest("[data-acc]");
+      if (accHeader) {
+        const secId = Number(accHeader.dataset.acc);
+        if (openSections.has(secId)) openSections.delete(secId);
+        else openSections.add(secId);
+        render();
+        return;
+      }
+
+      if (!isAdmin) return;
+
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+
+      if (action === "toggle") {
+        if (state.watched[id]) delete state.watched[id];
+        else {
+          state.watched[id] = true;
+          if (state.currentId === id) state.currentId = null;
+        }
+        saveState();
+        render();
+      } else if (action === "watching") {
+        state.currentId = id;
+        delete state.watched[id];
+        saveState();
+        render();
+        showToast("Updated Currently Watching");
+      } else if (action === "rate") {
+        const val = prompt("Rate out of 10 (blank to clear):", state.ratings[id] || "");
+        if (val === null) return;
+        if (val.trim()) state.ratings[id] = val.trim();
+        else delete state.ratings[id];
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("filterRow").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      activeFilter = chip.dataset.filter;
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
