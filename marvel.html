@@ -800,7 +800,7 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    function fetchItunesJSONP(query, media) {
+    function fetchItunesJSONP(query, entity, targetTitle, targetYear) {
       return new Promise((resolve) => {
         const cbName = `itunes_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement("script");
@@ -817,8 +817,26 @@
 
         window[cbName] = (data) => {
           cleanup();
-          if (data?.results?.[0]?.artworkUrl100) {
-            resolve(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
+          const results = data?.results || [];
+          if (results.length === 0) return resolve(null);
+
+          const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+          const want = norm(targetTitle);
+
+          let match = results.find(r => {
+            const name = norm(r.trackName || r.collectionName || "");
+            const year = (r.releaseDate || "").slice(0, 4);
+            const titleOk = name === want || name.startsWith(want);
+            const yearOk = !targetYear || year === targetYear;
+            return titleOk && yearOk;
+          });
+
+          if (!match) {
+            match = results.find(r => norm(r.trackName || r.collectionName || "") === want);
+          }
+
+          if (match?.artworkUrl100) {
+            resolve(match.artworkUrl100.replace("100x100bb", "600x600bb"));
           } else {
             resolve(null);
           }
@@ -829,7 +847,8 @@
           resolve(null);
         };
 
-        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=${media}&limit=1&callback=${cbName}`;
+        const media = entity === "tvSeason" ? "tvShow" : "movie";
+        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=${media}&entity=${entity}&limit=8&callback=${cbName}`;
         document.body.appendChild(script);
       });
     }
@@ -850,13 +869,16 @@
       return null;
     }
 
-    // Automatic 3-layer Poster Fetcher (Manual -> Cache -> iTunes JSONP -> Wikipedia API -> Fallback)
+    // Automatic 3-layer Poster Fetcher (Manual -> Cache v3 -> Exact iTunes Match -> Wikipedia -> Fallback)
     async function fetchAutoPoster(item) {
-      const cacheKey = `marvel_poster_v2_${item.id}`;
+      const cacheKey = `marvel_poster_v3_${item.id}`;
       if (state.posters[item.id]) return state.posters[item.id];
 
       const cached = localStorage.getItem(cacheKey);
       if (cached && cached.startsWith("http")) return cached;
+
+      const yearMatch = item.title.match(/\b(19|20)\d{2}\b/);
+      const targetYear = yearMatch ? yearMatch[0] : "";
 
       const cleanTitle = item.title
         .replace(/\(.*?\)/g, "")
@@ -867,10 +889,11 @@
         .trim();
 
       const isSeries = item.tags.includes("series");
-      const media = isSeries ? "tvShow" : "movie";
+      const entity = isSeries ? "tvSeason" : "movie";
 
-      let url = await fetchItunesJSONP(cleanTitle, media);
-      if (!url) url = await fetchItunesJSONP(cleanTitle, "all");
+      let url = await fetchItunesJSONP(cleanTitle + (targetYear ? ` ${targetYear}` : ""), entity, cleanTitle, targetYear);
+      if (!url) url = await fetchItunesJSONP(cleanTitle, entity, cleanTitle, targetYear);
+      if (!url) url = await fetchWikipediaPoster(isSeries ? `${cleanTitle} (TV series)` : `${cleanTitle} (film)`);
       if (!url) url = await fetchWikipediaPoster(cleanTitle);
 
       if (url) {
@@ -1004,7 +1027,7 @@
             state.posters[active.item.id] = url.trim();
           } else {
             delete state.posters[active.item.id];
-            localStorage.removeItem(`marvel_poster_v2_${active.item.id}`);
+            localStorage.removeItem(`marvel_poster_v3_${active.item.id}`);
           }
           lastFetchedHeroId = null;
           saveState();
