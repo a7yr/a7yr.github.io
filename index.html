@@ -111,6 +111,33 @@
       margin-bottom: 25px;
     }
 
+    /* Wrapper so circular corner sticker sits cleanly outside overflow:hidden */
+    .sticker-card-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .corner-sticker {
+      position: absolute;
+      top: -18px;
+      right: -14px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      background: #15151a;
+      z-index: 5;
+      pointer-events: none;
+      transform: rotate(8deg);
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .sticker-card-wrap:hover .corner-sticker {
+      transform: rotate(14deg) scale(1.08);
+    }
+
     .nav-card {
       background: var(--card-bg);
       backdrop-filter: blur(12px);
@@ -288,8 +315,8 @@
         <div class="arrow">→</div>
       </a>
 
-      <!-- Activity Tracker -->
-      <a href="activity.html" class="nav-card animate-up delay-5">
+      <!-- Activity Tracker (Hidden) -->
+      <a href="activity.html" class="nav-card animate-up delay-5" style="display: none;">
         <div class="card-content">
           <div class="card-title">📱 What am I doing?</div>
           <div class="card-desc">Making my privacy open source lol 💀</div>
@@ -297,14 +324,17 @@
         <div class="arrow">→</div>
       </a>
 
-      <!-- NEW: Marvel Watchlist -->
-      <a href="marvel.html" class="nav-card animate-up delay-6">
-        <div class="card-content">
-          <div class="card-title">🎬 Marvel Master Watchlist</div>
-          <div class="card-desc">120 movies, series & progress tracker</div>
-        </div>
-        <div class="arrow">→</div>
-      </a>
+      <!-- Marvel Progress with Corner Sticker -->
+      <div class="sticker-card-wrap animate-up delay-6">
+        <img src="277df454a051f9a317f4885fdcac2d03.jpg" alt="Shocked Cat" class="corner-sticker" />
+        <a href="marvel.html" class="nav-card">
+          <div class="card-content">
+            <div class="card-title">Marvel Progress 😻</div>
+            <div class="card-desc">omg 120 movies???</div>
+          </div>
+          <div class="arrow">→</div>
+        </a>
+      </div>
     </div>
 
     <div class="meme-card animate-up delay-7">
