@@ -800,7 +800,7 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    function fetchItunesJSONP(query, entity, targetTitle, targetYear) {
+    function fetchItunesJSONP(query, entity, targetTitle) {
       return new Promise((resolve) => {
         const cbName = `itunes_cb_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement("script");
@@ -823,17 +823,12 @@
           const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
           const want = norm(targetTitle);
 
-          let match = results.find(r => {
-            const name = norm(r.trackName || r.collectionName || "");
-            const year = (r.releaseDate || "").slice(0, 4);
-            const titleOk = name === want || name.startsWith(want);
-            const yearOk = !targetYear || year === targetYear;
-            return titleOk && yearOk;
-          });
-
-          if (!match) {
-            match = results.find(r => norm(r.trackName || r.collectionName || "") === want);
-          }
+          // 1. Exact match
+          let match = results.find(r => norm(r.trackName || r.collectionName || "") === want);
+          // 2. Starts with title (e.g. "Iron Man (2008)")
+          if (!match) match = results.find(r => norm(r.trackName || r.collectionName || "").startsWith(want));
+          // 3. Contains title
+          if (!match) match = results.find(r => norm(r.trackName || r.collectionName || "").includes(want));
 
           if (match?.artworkUrl100) {
             resolve(match.artworkUrl100.replace("100x100bb", "600x600bb"));
@@ -848,37 +843,17 @@
         };
 
         const media = entity === "tvSeason" ? "tvShow" : "movie";
-        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=${media}&entity=${entity}&limit=8&callback=${cbName}`;
+        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&country=US&media=${media}&entity=${entity}&limit=10&callback=${cbName}`;
         document.body.appendChild(script);
       });
     }
 
-    async function fetchWikipediaPoster(title) {
-      try {
-        const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=500&origin=*`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const pages = data?.query?.pages;
-        if (pages) {
-          const firstKey = Object.keys(pages)[0];
-          if (pages[firstKey]?.thumbnail?.source) {
-            return pages[firstKey].thumbnail.source;
-          }
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    // Automatic 3-layer Poster Fetcher (Manual -> Cache v3 -> Exact iTunes Match -> Wikipedia -> Fallback)
     async function fetchAutoPoster(item) {
-      const cacheKey = `marvel_poster_v3_${item.id}`;
+      const cacheKey = `marvel_poster_v4_${item.id}`;
       if (state.posters[item.id]) return state.posters[item.id];
 
       const cached = localStorage.getItem(cacheKey);
       if (cached && cached.startsWith("http")) return cached;
-
-      const yearMatch = item.title.match(/\b(19|20)\d{2}\b/);
-      const targetYear = yearMatch ? yearMatch[0] : "";
 
       const cleanTitle = item.title
         .replace(/\(.*?\)/g, "")
@@ -891,10 +866,8 @@
       const isSeries = item.tags.includes("series");
       const entity = isSeries ? "tvSeason" : "movie";
 
-      let url = await fetchItunesJSONP(cleanTitle + (targetYear ? ` ${targetYear}` : ""), entity, cleanTitle, targetYear);
-      if (!url) url = await fetchItunesJSONP(cleanTitle, entity, cleanTitle, targetYear);
-      if (!url) url = await fetchWikipediaPoster(isSeries ? `${cleanTitle} (TV series)` : `${cleanTitle} (film)`);
-      if (!url) url = await fetchWikipediaPoster(cleanTitle);
+      let url = await fetchItunesJSONP(cleanTitle, entity, cleanTitle);
+      if (!url && !isSeries) url = await fetchItunesJSONP(`${cleanTitle} Marvel`, entity, cleanTitle);
 
       if (url) {
         localStorage.setItem(cacheKey, url);
@@ -1027,7 +1000,7 @@
             state.posters[active.item.id] = url.trim();
           } else {
             delete state.posters[active.item.id];
-            localStorage.removeItem(`marvel_poster_v3_${active.item.id}`);
+            localStorage.removeItem(`marvel_poster_v4_${active.item.id}`);
           }
           lastFetchedHeroId = null;
           saveState();
