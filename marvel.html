@@ -42,7 +42,6 @@
       gap: 20px;
     }
 
-    /* Header */
     header {
       display: flex;
       flex-direction: column;
@@ -93,7 +92,6 @@
       font-size: 0.9rem;
     }
 
-    /* Progress Block */
     .progress-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -165,7 +163,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* Currently Watching Hero */
     .hero-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -240,7 +237,6 @@
     }
     .btn-primary:hover { opacity: 0.9; }
 
-    /* Horizontal Up Next Rail */
     .rail-section {
       display: flex;
       flex-direction: column;
@@ -296,7 +292,6 @@
       margin-top: auto;
     }
 
-    /* Filters & Search */
     .controls {
       display: flex;
       flex-direction: column;
@@ -341,7 +336,6 @@
     }
     .search-input:focus { border-color: var(--accent); }
 
-    /* Accordions */
     .sections-list {
       display: flex;
       flex-direction: column;
@@ -421,7 +415,6 @@
     }
     .accordion.open .acc-body { display: flex; flex-direction: column; gap: 4px; }
 
-    /* Item Rows */
     .item-row {
       display: flex;
       align-items: center;
@@ -523,7 +516,6 @@
     }
     .icon-btn:hover { color: var(--text); border-color: #3f3f4a; }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
@@ -552,7 +544,7 @@
   <div class="container">
     <header>
       <div class="top-nav">
-        <a href="live.html" class="back-link">← Back to Live Vibe</a>
+        <a href="index.html" class="back-link">← Back to Home</a>
         <span id="adminBadge" class="admin-pill" title="Click to lock admin mode">ADMIN ON • Lock</span>
       </div>
       <h1 id="easterEggTitle">Marvel Master Watchlist</h1>
@@ -799,12 +791,44 @@
     let activeFilter = "all";
     let searchQuery = "";
     let isAdmin = false;
+    let lastFetchedHeroId = null;
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.innerText = msg;
       el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // Automatic Poster Fetcher via iTunes Search API (no key needed)
+    async function fetchAutoPoster(item) {
+      const cacheKey = `marvel_poster_${item.id}`;
+      if (state.posters[item.id]) return state.posters[item.id];
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+
+      const cleanTitle = item.title
+        .replace(/\(.*?\)/g, "")
+        .replace(/Season\s+\d+(–\d+)?/gi, "")
+        .replace(/Seasons\s+\d+(–\d+)?/gi, "")
+        .replace(/One-Shot/gi, "")
+        .replace(/\*+/g, "")
+        .trim();
+
+      const isSeries = item.tags.includes("series");
+      const mediaType = isSeries ? "tvSeason" : "movie";
+      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=${isSeries ? "tvShow" : "movie"}&entity=${mediaType}&limit=1`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data?.results?.[0]?.artworkUrl100) {
+          const hiRes = data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
+          localStorage.setItem(cacheKey, hiRes);
+          return hiRes;
+        }
+      } catch (e) {}
+      return FALLBACK_POSTER;
     }
 
     // Easter Egg: Click title 6 times to trigger Admin Mode
@@ -902,20 +926,38 @@
         heroStatus.innerText = active.isWatching ? "CURRENTLY WATCHING" : "UP NEXT";
         heroTitle.innerText = active.item.title;
         heroMeta.innerText = `${active.item.sectionTitle.replace(/SECTION \d+ — /, "")} • #${active.item.id}`;
-        heroPoster.src = state.posters[active.item.id] || FALLBACK_POSTER;
+
+        if (state.posters[active.item.id]) {
+          heroPoster.src = state.posters[active.item.id];
+          lastFetchedHeroId = active.item.id;
+        } else if (lastFetchedHeroId !== active.item.id) {
+          lastFetchedHeroId = active.item.id;
+          heroPoster.src = FALLBACK_POSTER;
+          fetchAutoPoster(active.item).then(url => {
+            if (getActiveItem()?.item.id === active.item.id) {
+              heroPoster.src = url;
+            }
+          });
+        }
 
         document.getElementById("heroMarkWatchedBtn").onclick = () => {
           state.watched[active.item.id] = true;
           if (state.currentId === active.item.id) state.currentId = null;
+          lastFetchedHeroId = null;
           saveState();
           render();
           showToast(`Marked watched: ${active.item.title}`);
         };
         document.getElementById("heroSetPosterBtn").onclick = () => {
-          const url = prompt("Paste poster image URL (leave blank to clear):", state.posters[active.item.id] || "");
+          const url = prompt("Paste poster image URL (blank to revert to auto-fetch):", state.posters[active.item.id] || "");
           if (url === null) return;
-          if (url.trim()) state.posters[active.item.id] = url.trim();
-          else delete state.posters[active.item.id];
+          if (url.trim()) {
+            state.posters[active.item.id] = url.trim();
+          } else {
+            delete state.posters[active.item.id];
+            localStorage.removeItem(`marvel_poster_${active.item.id}`);
+          }
+          lastFetchedHeroId = null;
           saveState();
           render();
         };
@@ -1029,13 +1071,17 @@
         if (state.watched[id]) delete state.watched[id];
         else {
           state.watched[id] = true;
-          if (state.currentId === id) state.currentId = null;
+          if (state.currentId === id) {
+            state.currentId = null;
+            lastFetchedHeroId = null;
+          }
         }
         saveState();
         render();
       } else if (action === "watching") {
         state.currentId = id;
         delete state.watched[id];
+        lastFetchedHeroId = null;
         saveState();
         render();
         showToast("Updated Currently Watching");
