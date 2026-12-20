@@ -800,35 +800,49 @@
       setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    // Automatic Poster Fetcher via iTunes Search API (no key needed)
-    async function fetchAutoPoster(item) {
-      const cacheKey = `marvel_poster_${item.id}`;
-      if (state.posters[item.id]) return state.posters[item.id];
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) return cached;
+    // Automatic Poster Fetcher via iTunes JSONP (no CORS block, no API key)
+    function fetchAutoPoster(item) {
+      return new Promise((resolve) => {
+        const cacheKey = `marvel_poster_${item.id}`;
+        if (state.posters[item.id]) return resolve(state.posters[item.id]);
 
-      const cleanTitle = item.title
-        .replace(/\(.*?\)/g, "")
-        .replace(/Season\s+\d+(–\d+)?/gi, "")
-        .replace(/Seasons\s+\d+(–\d+)?/gi, "")
-        .replace(/One-Shot/gi, "")
-        .replace(/\*+/g, "")
-        .trim();
+        const cached = localStorage.getItem(cacheKey);
+        if (cached && cached.startsWith("http")) return resolve(cached);
 
-      const isSeries = item.tags.includes("series");
-      const mediaType = isSeries ? "tvSeason" : "movie";
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=${isSeries ? "tvShow" : "movie"}&entity=${mediaType}&limit=1`;
+        const cleanTitle = item.title
+          .replace(/\(.*?\)/g, "")
+          .replace(/Season\s+\d+(–\d+)?/gi, "")
+          .replace(/Seasons\s+\d+(–\d+)?/gi, "")
+          .replace(/One-Shot/gi, "")
+          .replace(/\*+/g, "")
+          .trim();
 
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data?.results?.[0]?.artworkUrl100) {
-          const hiRes = data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
-          localStorage.setItem(cacheKey, hiRes);
-          return hiRes;
-        }
-      } catch (e) {}
-      return FALLBACK_POSTER;
+        const isSeries = item.tags.includes("series");
+        const media = isSeries ? "tvShow" : "movie";
+        const cbName = `itunes_cb_${item.id}_${Date.now()}`;
+        const script = document.createElement("script");
+
+        window[cbName] = (data) => {
+          delete window[cbName];
+          script.remove();
+          if (data?.results?.[0]?.artworkUrl100) {
+            const hiRes = data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
+            localStorage.setItem(cacheKey, hiRes);
+            resolve(hiRes);
+          } else {
+            resolve(FALLBACK_POSTER);
+          }
+        };
+
+        script.onerror = () => {
+          delete window[cbName];
+          script.remove();
+          resolve(FALLBACK_POSTER);
+        };
+
+        script.src = `https://itunes.apple.com/search?term=${encodeURIComponent(cleanTitle)}&media=${media}&limit=1&callback=${cbName}`;
+        document.body.appendChild(script);
+      });
     }
 
     // Easter Egg: Click title 6 times to trigger Admin Mode
