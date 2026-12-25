@@ -2,15 +2,15 @@ const { Client, GatewayIntentBits } = require('discord.js');
 const http = require('http');
 
 // --- CONFIG ---
-const DISCORD_TOKEN = process.env.DISCORD_TOKEN; // Render ke Environment Variables mein daalna
-const TARGET_USER_ID = "1361388932880666634"; // Apni 18-digit Discord User ID daal
+const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
+const TARGET_USER_ID = "1361388932880666634";
 const FIREBASE_BASE = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildPresences // Discord Developer Portal mein Presence Intent ON rakhna!
+    GatewayIntentBits.GuildPresences
   ]
 });
 
@@ -25,7 +25,7 @@ server.listen(process.env.PORT || 3000, () => {
   console.log("Keep-alive server running...");
 });
 
-// iTunes se High-Res Album Art nikalne ke liye (Fallback)
+// iTunes High-Res Album Art fallback
 async function getItunesArt(title, artist) {
   try {
     const cleanT = (title || "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/feat\.?|ft\.?/gi, "").trim();
@@ -33,20 +33,20 @@ async function getItunesArt(title, artist) {
     const query = encodeURIComponent(`${cleanT} ${cleanA}`);
     const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=song&limit=1`);
     const data = await res.json();
-    if (data && data.results && data.results.length > 0 && data.results[0].artworkUrl100) {
+    if (data?.results?.[0]?.artworkUrl100) {
       return data.results[0].artworkUrl100.replace("100x100bb", "600x600bb");
     }
   } catch (e) {}
   return "";
 }
 
-// Discord Presence se Music Extract karna (Apple Music / Spotify / Cider / etc.)
+// Extract music activity from Discord Presence
 function extractMusicActivity(presence) {
   if (!presence || !presence.activities) return null;
 
   const musicAct = presence.activities.find(act =>
-    act.type === 2 || // Listening to
-    (act.name && /apple music|spotify|music|cider/i.test(act.name))
+    act.type === 2 ||
+    (act.name && /apple music|spotify|music|cider|mochy/i.test(act.name))
   );
 
   if (!musicAct) return null;
@@ -92,22 +92,20 @@ async function syncToFirebase(presence) {
     const art = track.rawArt || await getItunesArt(track.title, track.artist);
 
     // 1. Update Current Track
-    const nowPayload = {
-      title: track.title,
-      artist: track.artist,
-      art: art,
-      app: track.app || "Apple Music",
-      isPlaying: true,
-      updatedAt: Date.now()
-    };
-
     await fetch(`${FIREBASE_BASE}/current_track.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(nowPayload)
+      body: JSON.stringify({
+        title: track.title,
+        artist: track.artist,
+        art,
+        app: track.app || "Apple Music",
+        isPlaying: true,
+        updatedAt: Date.now()
+      })
     });
 
-    // 2. Naya gaana ho toh Recent History (FIFO Stack) mein daalo
+    // 2. Push new song to Recent History (FIFO stack, max 10)
     if (currentKey !== lastTrackKey) {
       lastTrackKey = currentKey;
       const histRes = await fetch(`${FIREBASE_BASE}/recent_history.json`);
@@ -121,7 +119,7 @@ async function syncToFirebase(presence) {
         historyList.unshift({
           title: track.title,
           artist: track.artist,
-          art: art,
+          art,
           startTime: Date.now(),
           endTime: Date.now()
         });
@@ -129,4 +127,25 @@ async function syncToFirebase(presence) {
           historyList = historyList.slice(0, 10);
         }
 
-        await
+        await fetch(`${FIREBASE_BASE}/recent_history.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(historyList)
+        });
+      }
+    }
+  } catch (err) {
+    console.error("Firebase sync error:", err);
+  }
+}
+
+client.once('ready', () => {
+  console.log(`Logged in as ${client.user.tag}`);
+});
+
+client.on('presenceUpdate', (_oldPresence, newPresence) => {
+  if (!newPresence || newPresence.userId !== TARGET_USER_ID) return;
+  syncToFirebase(newPresence);
+});
+
+client.login(DISCORD_TOKEN);
