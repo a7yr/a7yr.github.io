@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — a7yr</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+    body { background: #070709; color: #f1f1f4; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: #111114; border: 1px solid #23232a; border-radius: 14px; padding: 24px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+    input { background: #0b0b0e; border: 1px solid #23232a; border-radius: 8px; padding: 10px 12px; color: #f1f1f4; outline: none; }
+    button { background: #66fcf1; color: #050505; font-weight: 700; border: none; border-radius: 8px; padding: 10px; cursor: pointer; }
+    .muted { color: #8a8a96; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 id="title">Admin Sign In</h2>
+    <input type="email" id="email" placeholder="Email" />
+    <input type="password" id="pass" placeholder="Password" />
+    <button id="btn">Sign In</button>
+    <p class="muted" id="msg"></p>
+  </div>
+  <script type="module">
+    import { auth } from "./auth.js";
+    import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    window.addEventListener("admin-auth-change", (e) => {
+      if (e.detail.isAdmin) {
+        document.getElementById("title").innerText = "Signed in as Admin";
+        document.getElementById("msg").innerText = "You can now edit on /marvel, /live, /favs, etc.";
+        document.getElementById("btn").innerText = "Sign Out";
+        document.getElementById("btn").onclick = () => signOut(auth);
+      } else {
+        document.getElementById("title").innerText = "Admin Sign In";
+        document.getElementById("btn").innerText = "Sign In";
+        document.getElementById("btn").onclick = async () => {
+          try {
+            await signInWithEmailAndPassword(auth, document.getElementById("email").value, document.getElementById("pass").value);
+          } catch (err) {
+            document.getElementById("msg").innerText = err.message;
+          }
+        };
+      }
+    });
+  </script>
+</body>
+</html>
