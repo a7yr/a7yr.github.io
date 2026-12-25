@@ -4,311 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AaravReallyGoneCrazy&lt;3</title>
-
-  <script>
-    document.addEventListener('contextmenu', event => event.preventDefault());
-    document.onkeydown = function(e) {
-      if(e.keyCode == 123) return false;
-      if(e.ctrlKey && e.shiftKey && (e.keyCode == 'I'.charCodeAt(0) || e.keyCode == 'J'.charCodeAt(0) || e.keyCode == 'C'.charCodeAt(0))) return false;
-      if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
-    };
-  </script>
-
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    :root {
-      --accent-color: #66fcf1;
-      --accent-glow: rgba(102, 252, 241, 0.25);
-      --accent-gradient: linear-gradient(135deg, #ffffff 30%, #66fcf1 100%);
-    }
-
-    body {
-      background-color: #050505;
-      color: #f0f0f5;
-      display: flex;
-      justify-content: center;
-      padding: 45px 15px;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .ambient-glow {
-      position: fixed;
-      top: -20%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 650px;
-      height: 650px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(5, 5, 5, 0) 70%);
-      z-index: 0;
-      pointer-events: none;
-      filter: blur(70px);
-    }
-
-    .wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      gap: 25px;
-    }
-
-    header {
-      text-align: center;
-    }
-
-    header h1 {
-      font-size: 2.3rem;
-      font-weight: 900;
-      letter-spacing: -0.8px;
-      margin-bottom: 6px;
-      background: var(--accent-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 10px rgba(0,0,0,0.5));
-    }
-
-    .subtitle {
-      color: #a0a0ab;
-      font-size: 0.92rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .nav-links {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-top: 12px;
-    }
-
-    .nav-link {
-      color: var(--accent-color);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-    }
-
-    .status-card {
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-
-    .status-display {
-      font-size: 0.92rem;
-      color: #c5c5d0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .status-pill {
-      font-weight: 700;
-      color: var(--accent-color);
-      word-break: break-word;
-    }
-
-    .edit-toggle-btn {
-      background: transparent;
-      border: none;
-      color: #6e6e7a;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-      white-space: nowrap;
-    }
-
-    .status-input-group {
-      display: none;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .status-input-group.active {
-      display: flex;
-    }
-
-    .status-input-group input {
-      flex: 1;
-      background: #15151a;
-      border: 1px solid #282830;
-      border-radius: 8px;
-      padding: 9px 12px;
-      color: #fff;
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    .status-input-group button {
-      background: var(--accent-color);
-      color: #000;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .card {
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
-      padding: 20px;
-    }
-
-    .now-playing-card {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      border-color: var(--accent-color);
-      box-shadow: 0 0 25px var(--accent-glow);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #8e8e98;
-      text-transform: uppercase;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      background-color: var(--accent-color);
-      border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent-color);
-    }
-
-    .track-main {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-
-    .album-art-lg {
-      width: 92px;
-      height: 92px;
-      border-radius: 12px;
-      background: #15151a;
-      object-fit: cover;
-      flex-shrink: 0;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
-    }
-
-    .track-info-lg h2 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      line-height: 1.3;
-      margin-bottom: 5px;
-      color: #ffffff;
-    }
-
-    .track-info-lg p {
-      color: #a5a5b0;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .history-section h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-bottom: 15px;
-      letter-spacing: -0.3px;
-      color: #ffffff;
-    }
-
-    .vibe-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .vibe-item {
-      background: #0d0d10;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 14px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .album-art-sm {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      background: #15151a;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .track-info-sm h4 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-      color: #f0f0f5;
-    }
-
-    .track-info-sm p {
-      color: #888892;
-      font-size: 0.83rem;
-      font-weight: 500;
-    }
-
-    .track-time-sm {
-      font-size: 0.72rem;
-      color: #6e6e7a;
-      text-align: right;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 65px;
-      flex-shrink: 0;
-    }
-
-    .track-time-sm .now {
-      color: var(--accent-color);
-      animation: pulseText 1.5s infinite ease-in-out;
-    }
-
-    @keyframes pulseText {
-      0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--accent-glow); }
-      50% { opacity: 0.5; text-shadow: none; }
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    :root { --accent-color: #66fcf1; --accent-glow: rgba(102, 252, 241, 0.25); --accent-gradient: linear-gradient(135deg, #ffffff 30%, #66fcf1 100%); }
+    body { background-color: #050505; color: #f0f0f5; display: flex; justify-content: center; padding: 45px 15px; min-height: 100vh; position: relative; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    .ambient-glow { position: fixed; top: -20%; left: 50%; transform: translateX(-50%); width: 650px; height: 650px; background: radial-gradient(circle, var(--accent-glow) 0%, rgba(5, 5, 5, 0) 70%); z-index: 0; pointer-events: none; filter: blur(70px); }
+    .wrapper { position: relative; z-index: 1; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 25px; }
+    header { text-align: center; }
+    header h1 { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 6px; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.5)); }
+    .subtitle { color: #a0a0ab; font-size: 0.92rem; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .nav-links { display: flex; justify-content: center; align-items: center; margin-top: 12px; }
+    .nav-link { color: var(--accent-color); text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.2px; }
+    .status-card { background: #0d0d10; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
+    .status-display { font-size: 0.92rem; color: #c5c5d0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .status-pill { font-weight: 700; color: var(--accent-color); word-break: break-word; }
+    .status-input-group { display: none; gap: 8px; margin-top: 4px; }
+    body.admin-mode .status-input-group { display: flex; }
+    .status-input-group input { flex: 1; background: #15151a; border: 1px solid #282830; border-radius: 8px; padding: 9px 12px; color: #fff; font-size: 0.85rem; outline: none; }
+    .status-input-group button { background: var(--accent-color); color: #000; border: none; border-radius: 8px; padding: 9px 16px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .card { background: #0d0d10; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px; padding: 20px; }
+    .now-playing-card { display: flex; flex-direction: column; gap: 15px; border-color: var(--accent-color); box-shadow: 0 0 25px var(--accent-glow); }
+    .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: #8e8e98; text-transform: uppercase; }
+    .badge-dot { width: 7px; height: 7px; background-color: var(--accent-color); border-radius: 50%; box-shadow: 0 0 8px var(--accent-color); }
+    .track-main { display: flex; align-items: center; gap: 18px; }
+    .album-art-lg { width: 92px; height: 92px; border-radius: 12px; background: #15151a; object-fit: cover; flex-shrink: 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); }
+    .track-info-lg h2 { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin-bottom: 5px; color: #ffffff; }
+    .track-info-lg p { color: #a5a5b0; font-size: 0.95rem; font-weight: 500; }
+    .history-section h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 15px; letter-spacing: -0.3px; color: #ffffff; }
+    .vibe-list { display: flex; flex-direction: column; gap: 10px; }
+    .vibe-item { background: #0d0d10; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 12px 15px; display: flex; align-items: center; gap: 14px; }
+    .album-art-sm { width: 48px; height: 48px; border-radius: 8px; background: #15151a; object-fit: cover; flex-shrink: 0; }
+    .track-info-sm h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; color: #f0f0f5; }
+    .track-info-sm p { color: #888892; font-size: 0.83rem; font-weight: 500; }
+    .track-time-sm { font-size: 0.72rem; color: #6e6e7a; text-align: right; font-weight: 600; display: flex; flex-direction: column; gap: 3px; min-width: 65px; flex-shrink: 0; }
+    .track-time-sm .now { color: var(--accent-color); animation: pulseText 1.5s infinite ease-in-out; }
+    @keyframes pulseText { 0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--accent-glow); } 50% { opacity: 0.5; text-shadow: none; } }
   </style>
 </head>
 <body>
-
   <div class="ambient-glow"></div>
-
   <div class="wrapper">
     <header>
       <h1>Aarav is Vibing to &lt;3</h1>
@@ -317,9 +51,7 @@
         <span>•</span>
         <span>Local Time: <span id="clock">--:--:--</span> 🕒</span>
       </div>
-      <div class="nav-links">
-        <a href="index.html" class="nav-link">← Go back (￣o￣) . z Z</a>
-      </div>
+      <div class="nav-links"><a href="/" class="nav-link">← Go back (￣o￣) . z Z</a></div>
     </header>
 
     <div class="status-card">
@@ -328,20 +60,15 @@
           <span style="color: #90909a; font-weight: 500;">Current Mood:</span>
           <span class="status-pill" id="liveStatusText">Chillin &amp; Listening 🎧</span>
         </div>
-        <button class="edit-toggle-btn" id="toggleEditBtn">Edit Mood 🔒</button>
       </div>
-
-      <div class="status-input-group" id="statusInputGroup">
+      <div class="status-input-group">
         <input type="text" id="statusInput" placeholder="Enter new vibe status..." />
         <button id="updateStatusBtn">Save</button>
       </div>
     </div>
 
     <div class="card now-playing-card">
-      <div class="badge">
-        <span class="badge-dot" id="badgeDot"></span>
-        <span id="statusBadge">FETCHING VIBE</span>
-      </div>
+      <div class="badge"><span class="badge-dot" id="badgeDot"></span><span id="statusBadge">FETCHING VIBE</span></div>
       <div class="track-main">
         <img id="currentArt" class="album-art-lg" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>" alt="" />
         <div class="track-info-lg">
@@ -354,260 +81,134 @@
     <div class="history-section">
       <h3>Recent Activities ^_^</h3>
       <div class="vibe-list" id="vibeHistoryList">
-        <div class="vibe-item">
-          <div class="track-info-sm" style="flex: 1;">
-            <h4>Syncing Permanent FIFO Stack...</h4>
-            <p>Please wait a moment</p>
-          </div>
-        </div>
+        <div class="vibe-item"><div class="track-info-sm" style="flex: 1;"><h4>Syncing Permanent FIFO Stack...</h4><p>Please wait a moment</p></div></div>
       </div>
     </div>
   </div>
 
-  <script>
-    var DISCORD_USER_ID = "1361388932880666634";
-    var ADMIN_PASSCODE = "aarav123";
-    var RTDB_MOOD_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_mood.json";
-    var RTDB_HISTORY_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/recent_history.json";
-    var CLEAN_FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>";
+  <script type="module">
+    import { db, ref, set, isAdmin } from "./auth.js";
+
+    const DISCORD_USER_ID = "1361388932880666634";
+    const RTDB_MOOD_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/current_mood.json";
+    const RTDB_HISTORY_URL = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/recent_history.json";
+    const CLEAN_FALLBACK_SVG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92' viewBox='0 0 92 92'><rect width='92' height='92' fill='%2315151a'/><circle cx='46' cy='46' r='18' fill='none' stroke='%23333' stroke-width='4'/></svg>";
 
     function runClock() {
-      var now = new Date();
-      var clockEl = document.getElementById('clock');
-      if (clockEl) {
-        clockEl.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      }
+      const clockEl = document.getElementById('clock');
+      if (clockEl) clockEl.innerText = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     }
     setInterval(runClock, 1000);
     runClock();
 
-    // Mood Editor
-    var toggleEditBtn = document.getElementById("toggleEditBtn");
-    var statusInputGroup = document.getElementById("statusInputGroup");
-    var statusElem = document.getElementById("liveStatusText");
-
-    toggleEditBtn.addEventListener("click", function() {
-      if (statusInputGroup.classList.contains("active")) {
-        statusInputGroup.classList.remove("active");
-        toggleEditBtn.innerText = "Edit Mood 🔒";
-      } else {
-        var pass = prompt("Enter Admin Secret Key to edit mood:");
-        if (pass === ADMIN_PASSCODE) {
-          statusInputGroup.classList.add("active");
-          toggleEditBtn.innerText = "Close ✖";
-        } else if (pass !== null) {
-          alert("Incorrect Passcode!");
-        }
-      }
-    });
-
-    document.getElementById("updateStatusBtn").addEventListener("click", function() {
-      var input = document.getElementById("statusInput");
+    const statusElem = document.getElementById("liveStatusText");
+    document.getElementById("updateStatusBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const input = document.getElementById("statusInput");
       if (!input || !input.value.trim()) return;
-      var cleanText = input.value.trim();
-      fetch(RTDB_MOOD_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: cleanText, updatedAt: new Date().toISOString() })
-      }).then(function() {
-        statusElem.innerText = cleanText;
-        input.value = "";
-        statusInputGroup.classList.remove("active");
-        toggleEditBtn.innerText = "Edit Mood 🔒";
-      });
+      const cleanText = input.value.trim();
+      await set(ref(db, "current_mood"), { text: cleanText, updatedAt: new Date().toISOString() });
+      statusElem.innerText = cleanText;
+      input.value = "";
     });
 
     function fetchUniversalMood() {
-      fetch(RTDB_MOOD_URL)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          if (data && data.text && statusElem) statusElem.innerText = data.text;
-        }).catch(function() {});
+      fetch(RTDB_MOOD_URL).then(res => res.json()).then(data => {
+        if (data?.text && statusElem) statusElem.innerText = data.text;
+      }).catch(() => {});
     }
 
     function resolveDiscordArt(act) {
-      if (act && act.assets && act.assets.large_image) {
-        var img = act.assets.large_image;
-        if (img.startsWith("mp:external/")) {
-          return "https://" + img.replace(/^mp:external\/[^/]+\/https\//, "");
-        } else if (img.startsWith("spotify:")) {
-          return "https://i.scdn.co/image/" + img.replace("spotify:", "");
-        } else if (act.application_id) {
-          return "https://cdn.discordapp.com/app-assets/" + act.application_id + "/" + img + ".png";
-        }
+      if (act?.assets?.large_image) {
+        const img = act.assets.large_image;
+        if (img.startsWith("mp:external/")) return "https://" + img.replace(/^mp:external\/[^/]+\/https\//, "");
+        if (img.startsWith("spotify:")) return "https://i.scdn.co/image/" + img.replace("spotify:", "");
+        if (act.application_id) return `https://cdn.discordapp.com/app-assets/${act.application_id}/${img}.png`;
       }
       return "";
     }
 
     function fetchItunesArt(title, artist, callback) {
-      var cleanT = (title || "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/feat\.?|ft\.?/gi, "").trim();
-      var cleanA = (artist || "").split(/&|,/)[0].trim();
-      var query = encodeURIComponent(cleanT + " " + cleanA);
-
-      fetch("https://itunes.apple.com/search?term=" + query + "&entity=song&limit=1")
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          if (data && data.results && data.results.length > 0 && data.results[0].artworkUrl100) {
-            callback(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
-          } else {
-            callback(CLEAN_FALLBACK_SVG);
-          }
-        })
-        .catch(function() {
-          callback(CLEAN_FALLBACK_SVG);
-        });
+      const cleanT = (title || "").replace(/\(.*?\)|\[.*?\]/g, "").replace(/feat\.?|ft\.?/gi, "").trim();
+      const cleanA = (artist || "").split(/&|,/)[0].trim();
+      fetch("https://itunes.apple.com/search?term=" + encodeURIComponent(cleanT + " " + cleanA) + "&entity=song&limit=1")
+        .then(res => res.json())
+        .then(data => {
+          if (data?.results?.[0]?.artworkUrl100) callback(data.results[0].artworkUrl100.replace("100x100bb", "600x600bb"));
+          else callback(CLEAN_FALLBACK_SVG);
+        }).catch(() => callback(CLEAN_FALLBACK_SVG));
     }
 
     function formatTimeStr(timestamp) {
-      if (!timestamp) return "--:--";
-      return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+      return timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : "--:--";
     }
 
     function renderHistoryUI(historyArray, isCurrentlyPlaying) {
-      var historyContainer = document.getElementById('vibeHistoryList');
-      if (!historyContainer) return;
-      if (!historyArray || historyArray.length === 0) {
+      const historyContainer = document.getElementById('vibeHistoryList');
+      if (!historyArray?.length) {
         historyContainer.innerHTML = '<div class="vibe-item"><div class="track-info-sm" style="flex:1;"><h4>No recent history yet</h4><p>Play a song on Mochy / Apple Music!</p></div></div>';
         return;
       }
-      var html = "";
-      for (var i = 0; i < historyArray.length; i++) {
-        var item = historyArray[i];
-        var startStr = formatTimeStr(item.startTime);
-        var endStr = formatTimeStr(item.endTime);
-        var timeHtml = (i === 0 && isCurrentlyPlaying)
-          ? '<div>' + startStr + '</div><div class="now">- Now</div>'
-          : '<div>' + startStr + '</div><div>- ' + endStr + '</div>';
-
-        html += '<div class="vibe-item">' +
-                  '<img class="album-art-sm" src="' + (item.art || CLEAN_FALLBACK_SVG) + '" alt=""/>' +
-                  '<div class="track-info-sm" style="flex: 1;">' +
-                    '<h4>' + (item.title || "Unknown") + '</h4>' +
-                    '<p>' + (item.artist || "Unknown") + '</p>' +
-                  '</div>' +
-                  '<div class="track-time-sm">' + timeHtml + '</div>' +
-                '</div>';
-      }
-      historyContainer.innerHTML = html;
+      historyContainer.innerHTML = historyArray.map((item, i) => `
+        <div class="vibe-item">
+          <img class="album-art-sm" src="${item.art || CLEAN_FALLBACK_SVG}" alt=""/>
+          <div class="track-info-sm" style="flex: 1;"><h4>${item.title || "Unknown"}</h4><p>${item.artist || "Unknown"}</p></div>
+          <div class="track-time-sm">${i === 0 && isCurrentlyPlaying ? `<div>${formatTimeStr(item.startTime)}</div><div class="now">- Now</div>` : `<div>${formatTimeStr(item.startTime)}</div><div>- ${formatTimeStr(item.endTime)}</div>`}</div>
+        </div>`).join("");
     }
 
     function pushToFirebaseHistory(title, artist, artUrl) {
-      fetch(RTDB_HISTORY_URL)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          var historyList = Array.isArray(data) ? data : [];
-          var isSame = historyList.length > 0 && historyList[0].title === title && historyList[0].artist === artist;
-
-          if (isSame) {
-            historyList[0].endTime = Date.now();
-            var lastDb = historyList[0]._lastDb || 0;
-            if (Date.now() - lastDb > 45000) {
-              historyList[0]._lastDb = Date.now();
-              fetch(RTDB_HISTORY_URL, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(historyList)
-              });
-            }
-            renderHistoryUI(historyList, true);
-          } else {
-            if (historyList.length > 0) historyList[0].endTime = Date.now();
-            historyList.unshift({
-              title: title,
-              artist: artist,
-              art: artUrl,
-              startTime: Date.now(),
-              endTime: Date.now(),
-              _lastDb: Date.now()
-            });
-            if (historyList.length > 10) historyList = historyList.slice(0, 10);
-
-            fetch(RTDB_HISTORY_URL, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(historyList)
-            }).then(function() {
-              renderHistoryUI(historyList, true);
-            });
+      fetch(RTDB_HISTORY_URL).then(res => res.json()).then(data => {
+        let historyList = Array.isArray(data) ? data : [];
+        const isSame = historyList.length > 0 && historyList[0].title === title && historyList[0].artist === artist;
+        if (isSame) {
+          historyList[0].endTime = Date.now();
+          if (Date.now() - (historyList[0]._lastDb || 0) > 45000) {
+            historyList[0]._lastDb = Date.now();
+            fetch(RTDB_HISTORY_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(historyList) });
           }
-        })
-        .catch(function() {});
+          renderHistoryUI(historyList, true);
+        } else {
+          if (historyList.length > 0) historyList[0].endTime = Date.now();
+          historyList.unshift({ title, artist, art: artUrl, startTime: Date.now(), endTime: Date.now(), _lastDb: Date.now() });
+          if (historyList.length > 10) historyList = historyList.slice(0, 10);
+          fetch(RTDB_HISTORY_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(historyList) }).then(() => renderHistoryUI(historyList, true));
+        }
+      }).catch(() => {});
     }
 
     function checkLanyardVibe() {
-      fetch("https://api.lanyard.rest/v1/users/" + DISCORD_USER_ID)
-        .then(function(res) { return res.json(); })
-        .then(function(json) {
-          var badge = document.getElementById('statusBadge');
-          var dot = document.getElementById('badgeDot');
-          var titleEl = document.getElementById('currentTitle');
-          var artistEl = document.getElementById('currentArtist');
-          var artEl = document.getElementById('currentArt');
-
-          if (!json || !json.success || !json.data) {
-            badge.innerText = "JOIN LANYARD SERVER";
-            titleEl.innerText = "Not connected to Lanyard";
-            artistEl.innerText = "Join discord.gg/lanyard on Discord";
-            return;
-          }
-
-          var activities = json.data.activities || [];
-          var musicAct = activities.find(function(act) {
-            return act.type === 2 ||
-              (act.name && /mochy|apple music|spotify|music|cider/i.test(act.name)) ||
-              (act.type !== 4 && act.details && act.state);
+      fetch("https://api.lanyard.rest/v1/users/" + DISCORD_USER_ID).then(res => res.json()).then(json => {
+        const badge = document.getElementById('statusBadge'), dot = document.getElementById('badgeDot');
+        const titleEl = document.getElementById('currentTitle'), artistEl = document.getElementById('currentArtist'), artEl = document.getElementById('currentArt');
+        if (!json?.success || !json?.data) {
+          badge.innerText = "JOIN LANYARD SERVER"; titleEl.innerText = "Not connected to Lanyard"; artistEl.innerText = "Join discord.gg/lanyard on Discord"; return;
+        }
+        const activities = json.data.activities || [];
+        const musicAct = activities.find(act => act.type === 2 || (act.name && /mochy|apple music|spotify|music|cider/i.test(act.name)) || (act.type !== 4 && act.details && act.state));
+        if (musicAct) {
+          const title = musicAct.details || musicAct.name || "Unknown Track";
+          const artist = musicAct.state || "Unknown Artist";
+          const rpcArt = resolveDiscordArt(musicAct);
+          badge.innerText = "NOW PLAYING • " + (musicAct.name || "MOCHY").toUpperCase();
+          dot.style.backgroundColor = "#66fcf1"; dot.style.boxShadow = "0 0 8px #66fcf1";
+          titleEl.innerText = title; artistEl.innerText = artist;
+          if (rpcArt) { artEl.src = rpcArt; pushToFirebaseHistory(title, artist, rpcArt); }
+          else fetchItunesArt(title, artist, url => { artEl.src = url; pushToFirebaseHistory(title, artist, url); });
+        } else {
+          fetch(RTDB_HISTORY_URL).then(r => r.json()).then(hist => {
+            const list = Array.isArray(hist) ? hist : [];
+            renderHistoryUI(list, false);
+            dot.style.backgroundColor = "#6e6e7a"; dot.style.boxShadow = "none";
+            if (list.length > 0) { badge.innerText = "LAST PLAYED"; titleEl.innerText = list[0].title; artistEl.innerText = list[0].artist; artEl.src = list[0].art || CLEAN_FALLBACK_SVG; }
+            else { badge.innerText = "OFFLINE / IDLE"; titleEl.innerText = "Nothing playing rn"; artistEl.innerText = "Chilling away from music"; }
           });
-
-          if (musicAct) {
-            var title = musicAct.details || musicAct.name || "Unknown Track";
-            var artist = musicAct.state || "Unknown Artist";
-            var rpcArt = resolveDiscordArt(musicAct);
-
-            badge.innerText = "NOW PLAYING • " + (musicAct.name || "MOCHY").toUpperCase();
-            dot.style.backgroundColor = "#66fcf1";
-            dot.style.boxShadow = "0 0 8px #66fcf1";
-            titleEl.innerText = title;
-            artistEl.innerText = artist;
-
-            if (rpcArt) {
-              artEl.src = rpcArt;
-              pushToFirebaseHistory(title, artist, rpcArt);
-            } else {
-              fetchItunesArt(title, artist, function(itunesUrl) {
-                artEl.src = itunesUrl;
-                pushToFirebaseHistory(title, artist, itunesUrl);
-              });
-            }
-          } else {
-            // Agar abhi gaana nahi baj raha toh history se last played dikhao
-            fetch(RTDB_HISTORY_URL)
-              .then(function(r) { return r.json(); })
-              .then(function(hist) {
-                var list = Array.isArray(hist) ? hist : [];
-                renderHistoryUI(list, false);
-                dot.style.backgroundColor = "#6e6e7a";
-                dot.style.boxShadow = "none";
-
-                if (list.length > 0) {
-                  badge.innerText = "LAST PLAYED";
-                  titleEl.innerText = list[0].title;
-                  artistEl.innerText = list[0].artist;
-                  artEl.src = list[0].art || CLEAN_FALLBACK_SVG;
-                } else {
-                  badge.innerText = "OFFLINE / IDLE";
-                  titleEl.innerText = "Nothing playing rn";
-                  artistEl.innerText = "Chilling away from music";
-                }
-              });
-          }
-        })
-        .catch(function() {});
+        }
+      }).catch(() => {});
     }
 
-    fetchUniversalMood();
-    checkLanyardVibe();
-    setInterval(fetchUniversalMood, 5000);
-    setInterval(checkLanyardVibe, 4000);
+    fetchUniversalMood(); checkLanyardVibe();
+    setInterval(fetchUniversalMood, 5000); setInterval(checkLanyardVibe, 4000);
   </script>
 </body>
 </html>
