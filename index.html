@@ -51,7 +51,7 @@
       <div class="subtitle">Just a guy building random stuff on the internet</div>
     </header>
 
- <div class="nav-grid">
+    <div class="nav-grid">
       <a href="/about" class="nav-card animate-up delay-2">
         <div class="card-content"><div class="card-title">⚡ About Me</div><div class="card-desc">Who am I lol, hobbies, anime &amp; aur mere chatpate pics</div></div>
         <div class="arrow">→</div>
@@ -83,6 +83,19 @@
         <div class="arrow">→</div>
       </a>
     </div>
+
+    <div class="meme-card animate-up delay-7">
+      <h3>Mere Chatpate Stickers xD</h3>
+      <div class="meme-grid">
+        <img src="https://github.com/a7yr/a7yr.github.io/blob/main/download.jpg?raw=true" alt="Cool Cat" class="animated-meme" />
+        <img src="https://github.com/a7yr/a7yr.github.io/blob/main/download%20(1).jpg?raw=true" alt="Smiling Dog" class="animated-meme" />
+        <img src="https://github.com/a7yr/a7yr.github.io/blob/main/freaky%20ahh%20monkey%20__3.jpg?raw=true" alt="Freaky Monkey" class="animated-meme" />
+      </div>
+    </div>
+
+    <div class="footer-text animate-up delay-7">Welcome to my corner of the internet</div>
+  </div>
+
   <script>
     (() => {
       const canvas = document.getElementById("a7yr-fx-canvas");
@@ -181,9 +194,8 @@
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(dir, 1);
-        ctx.rotate(Math.cos(bobOffset) * 0.04); // slight pitch with motion
+        ctx.rotate(Math.cos(bobOffset) * 0.04);
 
-        // Thruster flame (flickers behind the engine)
         const flicker = 0.8 + Math.random() * 0.55;
         const flameGrad = ctx.createLinearGradient(-16, 0, -46 * flicker, 0);
         flameGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
@@ -197,11 +209,9 @@
         ctx.closePath();
         ctx.fill();
 
-        // Subtle outer glow
         ctx.shadowColor = "#66fcf1";
         ctx.shadowBlur = 14;
 
-        // Upper & lower swept wings
         ctx.fillStyle = "#1f2933";
         ctx.beginPath();
         ctx.moveTo(-14, 0);
@@ -217,14 +227,13 @@
         ctx.closePath();
         ctx.fill();
 
-        // Sleek main hull
         const hullGrad = ctx.createLinearGradient(-18, -5, 24, 5);
         hullGrad.addColorStop(0, "#7b8794");
         hullGrad.addColorStop(0.55, "#e4e7eb");
         hullGrad.addColorStop(1, "#9aa5b1");
         ctx.fillStyle = hullGrad;
         ctx.beginPath();
-        ctx.moveTo(24, 0);           // sharp nose
+        ctx.moveTo(24, 0);
         ctx.quadraticCurveTo(8, -5.5, -16, -4);
         ctx.lineTo(-18, 0);
         ctx.lineTo(-16, 4);
@@ -232,14 +241,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // Cyan cockpit glass
         ctx.shadowBlur = 8;
         ctx.fillStyle = "#66fcf1";
         ctx.beginPath();
         ctx.ellipse(6, -0.5, 6.5, 2.1, -0.05, 0, Math.PI * 2);
         ctx.fill();
 
-        // Wingtip strobe light
         ctx.shadowBlur = 6;
         ctx.fillStyle = (Math.floor(t / 180) % 2 === 0) ? "#66fcf1" : "#ffffff";
         ctx.beginPath();
@@ -256,7 +263,6 @@
         mouse.x += (mouse.tx - mouse.x) * 0.08;
         mouse.y += (mouse.ty - mouse.y) * 0.08;
 
-        // 1. Soft mouse spotlight
         if (mouse.active) {
           const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
           grad.addColorStop(0, "rgba(102, 252, 241, 0.08)");
@@ -265,7 +271,6 @@
           ctx.fillRect(mouse.x - 260, mouse.y - 260, 520, 520);
         }
 
-        // 2. Parallax stars
         const px = ((mouse.x / (w || 1)) - 0.5) * 18;
         const py = ((mouse.y / (h || 1)) - 0.5) * 18;
         for (const s of stars) {
@@ -278,7 +283,6 @@
           ctx.fill();
         }
 
-        // 3. Shooting stars
         if (Math.random() < 0.004 && shooters.length < 2) spawnShooter();
         for (let i = shooters.length - 1; i >= 0; i--) {
           const sh = shooters[i];
@@ -300,7 +304,6 @@
           ctx.stroke();
         }
 
-        // 4. Vector Spaceship + plasma trail
         if (!ship && t - lastShipAt > 18000 && Math.random() < 0.01) {
           spawnShip();
           lastShipAt = t;
@@ -311,7 +314,6 @@
           const sy = ship.y + Math.sin(ship.bob) * 6;
           const dir = ship.vx >= 0 ? 1 : -1;
 
-          // Spawn plasma exhaust particles behind the tail
           ship.exhaust.push({
             x: ship.x - dir * 20,
             y: sy + (Math.random() - 0.5) * 2.5,
@@ -341,7 +343,6 @@
           }
         }
 
-        // 5. Click sparkles
         for (let i = sparks.length - 1; i >= 0; i--) {
           const sp = sparks[i];
           sp.x += sp.vx;
