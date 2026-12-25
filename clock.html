@@ -419,6 +419,42 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    /* Fullscreen RDJ Video Overlay */
+    #rdjOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    #rdjOverlay.show { display: flex; }
+    #rdjVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    #closeRdjBtn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: rgba(20, 20, 24, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 101;
+    }
+    #closeRdjBtn:hover {
+      background: var(--accent);
+      color: #050505;
+      border-color: var(--accent);
+    }
   </style>
 </head>
 <body data-theme="doomsday" data-font="1">
@@ -539,6 +575,12 @@
     </div>
   </div>
 
+  <!-- RDJ Ending Video Overlay -->
+  <div id="rdjOverlay">
+    <video id="rdjVideo" src="rdj.mp4" playsinline controls></video>
+    <button id="closeRdjBtn">Close</button>
+  </div>
+
   <script>
     const prefs = {
       format: localStorage.getItem("fc_format") || "12",
@@ -552,6 +594,25 @@
     let cdRemaining = 0;
     let cdRunning = false;
     let cdInterval = null;
+
+    // RDJ video overlay
+    const rdjOverlay = document.getElementById("rdjOverlay");
+    const rdjVideo = document.getElementById("rdjVideo");
+
+    function showRdjVideo() {
+      rdjOverlay.classList.add("show");
+      rdjVideo.currentTime = 0;
+      rdjVideo.play().catch(() => {});
+    }
+
+    function hideRdjVideo() {
+      rdjVideo.pause();
+      rdjVideo.currentTime = 0;
+      rdjOverlay.classList.remove("show");
+    }
+
+    document.getElementById("closeRdjBtn").addEventListener("click", hideRdjVideo);
+    rdjVideo.addEventListener("ended", hideRdjVideo);
 
     // Initialize clean split-flap DOM
     const cards = [0, 1, 2, 3, 4, 5].map(i => {
@@ -577,14 +638,12 @@
       const prevVal = card.val;
       card.val = nextVal;
 
-      // Cancel any in-flight flip cleanly
       if (card.timer) {
         clearTimeout(card.timer);
         card.timer = null;
       }
       card.el.classList.remove("is-flipping");
 
-      // First render: snap instantly without half-flipping from empty
       if (prevVal === null || !animate) {
         top.textContent = nextVal;
         bottom.textContent = nextVal;
@@ -593,13 +652,12 @@
         return;
       }
 
-      // Proper split-flap sequence
-      top.textContent = nextVal;       // revealed behind falling top flap
-      bottom.textContent = prevVal;    // stays until bottom flap lands
-      flipTop.textContent = prevVal;   // falls down
-      flipBottom.textContent = nextVal;// lands on bottom
+      top.textContent = nextVal;
+      bottom.textContent = prevVal;
+      flipTop.textContent = prevVal;
+      flipBottom.textContent = nextVal;
 
-      void card.el.offsetWidth;        // trigger reflow
+      void card.el.offsetWidth;
       card.el.classList.add("is-flipping");
 
       card.timer = setTimeout(() => {
@@ -685,6 +743,7 @@
           renderCountdown(true);
         } else {
           stopCdTimer();
+          showRdjVideo();
         }
       }, 1000);
     }
@@ -703,6 +762,7 @@
     document.getElementById("modeClockBtn").addEventListener("click", () => {
       mode = "clock";
       stopCdTimer();
+      hideRdjVideo();
       document.getElementById("modeClockBtn").classList.add("active");
       document.getElementById("modeCountdownBtn").classList.remove("active");
       document.getElementById("cdControls").classList.add("hidden");
@@ -738,6 +798,7 @@
     document.getElementById("cdToggleBtn").addEventListener("click", () => cdRunning ? stopCdTimer() : startCdTimer());
     document.getElementById("cdResetBtn").addEventListener("click", () => {
       stopCdTimer();
+      hideRdjVideo();
       cdRemaining = cdInput.hr * 3600 + cdInput.min * 60 + cdInput.sec;
       renderCountdown(false);
     });
