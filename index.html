@@ -5,282 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Welcome // a7yr &lt;3</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    :root {
-      --accent-color: #66fcf1;
-      --accent-glow: rgba(102, 252, 241, 0.3);
-      --accent-gradient: linear-gradient(135deg, #ffffff 30%, #66fcf1 100%);
-      --card-bg: rgba(13, 13, 16, 0.6);
-    }
-
-    body {
-      background-color: #050505;
-      color: #f0f0f5;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      padding: 40px 0;
-    }
-
-    @keyframes floatGlow {
-      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
-      50% { transform: translate(-50%, -45%) scale(1.1); opacity: 0.9; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
-    }
-
-    .ambient-glow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 700px;
-      height: 700px;
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(5, 5, 5, 0) 60%);
-      z-index: 0;
-      pointer-events: none;
-      filter: blur(80px);
-      animation: floatGlow 8s ease-in-out infinite;
-    }
-
-    .wrapper {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 550px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 30px;
-      text-align: center;
-    }
-
-    @keyframes fadeInUp {
-      0% { opacity: 0; transform: translateY(30px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .animate-up {
-      opacity: 0;
-      animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    }
-
-    .delay-1 { animation-delay: 0.1s; }
-    .delay-2 { animation-delay: 0.25s; }
-    .delay-3 { animation-delay: 0.4s; }
-    .delay-4 { animation-delay: 0.55s; }
-    .delay-5 { animation-delay: 0.7s; }
-    .delay-6 { animation-delay: 0.85s; }
-    .delay-7 { animation-delay: 1.0s; }
-
-    header {
-      margin-bottom: 30px;
-    }
-
-    header h1 {
-      font-size: 2.8rem;
-      font-weight: 900;
-      letter-spacing: -1px;
-      margin-bottom: 8px;
-      background: var(--accent-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 15px rgba(0,0,0,0.6));
-    }
-
-    .subtitle {
-      color: #a0a0ab;
-      font-size: 1rem;
-      font-weight: 500;
-      letter-spacing: 0.3px;
-    }
-
-    .nav-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      width: 100%;
-      margin-bottom: 25px;
-    }
-
-    /* Wrapper so circular corner sticker sits cleanly outside overflow:hidden */
-    .sticker-card-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .corner-sticker {
-      position: absolute;
-      top: -18px;
-      right: -14px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
-      background: #15151a;
-      z-index: 5;
-      pointer-events: none;
-      transform: rotate(8deg);
-      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .sticker-card-wrap:hover .corner-sticker {
-      transform: rotate(14deg) scale(1.08);
-    }
-
-    .nav-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 22px 25px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-decoration: none;
-      color: #fff;
-      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .nav-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 4px;
-      height: 100%;
-      background: var(--accent-color);
-      transform: scaleY(0);
-      transition: transform 0.3s ease;
-      transform-origin: bottom;
-    }
-
-    .nav-card:hover {
-      transform: translateY(-5px) scale(1.02);
-      border-color: rgba(102, 252, 241, 0.4);
-      background: rgba(20, 20, 25, 0.8);
-      box-shadow: 0 10px 30px rgba(102, 252, 241, 0.15);
-    }
-
-    .nav-card:hover::before {
-      transform: scaleY(1);
-    }
-
-    .card-content {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .card-desc {
-      color: #8e8e98;
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .arrow {
-      color: var(--accent-color);
-      font-size: 1.2rem;
-      font-weight: 900;
-      transition: transform 0.3s ease;
-    }
-
-    .nav-card:hover .arrow {
-      transform: translateX(5px);
-    }
-
-    .meme-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      padding: 18px 25px;
-      width: 100%;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .meme-card h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .meme-grid {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      align-items: center;
-      margin-top: 5px;
-    }
-
-    .animated-meme {
-      width: 85px;
-      height: 85px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: #15151a;
-      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
-      animation: floatMeme 4s ease-in-out infinite;
-    }
-
-    .animated-meme:nth-child(1) { animation-delay: 0s; }
-    .animated-meme:nth-child(2) { animation-delay: 1.2s; }
-    .animated-meme:nth-child(3) { animation-delay: 2.4s; }
-
-    .animated-meme:hover {
-      transform: scale(1.12) rotate(3deg);
-      box-shadow: 0 0 20px var(--accent-glow);
-      border-color: var(--accent-color);
-      z-index: 2;
-    }
-
-    @keyframes floatMeme {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    .footer-text {
-      margin-top: 30px;
-      font-size: 0.75rem;
-      color: #555;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    :root { --accent-color: #66fcf1; --accent-glow: rgba(102, 252, 241, 0.3); --accent-gradient: linear-gradient(135deg, #ffffff 30%, #66fcf1 100%); --card-bg: rgba(13, 13, 16, 0.6); }
+    body { background-color: #050505; color: #f0f0f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; position: relative; overflow-x: hidden; -webkit-font-smoothing: antialiased; padding: 40px 0; }
+    @keyframes floatGlow { 0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; } 50% { transform: translate(-50%, -45%) scale(1.1); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; } }
+    .ambient-glow { position: absolute; top: 50%; left: 50%; width: 700px; height: 700px; background: radial-gradient(circle, var(--accent-glow) 0%, rgba(5, 5, 5, 0) 60%); z-index: 0; pointer-events: none; filter: blur(80px); animation: floatGlow 8s ease-in-out infinite; }
+    .wrapper { position: relative; z-index: 1; width: 100%; max-width: 550px; display: flex; flex-direction: column; align-items: center; padding: 30px; text-align: center; }
+    @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+    .animate-up { opacity: 0; animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    .delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.25s; } .delay-3 { animation-delay: 0.4s; } .delay-4 { animation-delay: 0.55s; } .delay-5 { animation-delay: 0.7s; } .delay-6 { animation-delay: 0.85s; } .delay-7 { animation-delay: 1.0s; }
+    header { margin-bottom: 30px; }
+    header h1 { font-size: 2.8rem; font-weight: 900; letter-spacing: -1px; margin-bottom: 8px; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 15px rgba(0,0,0,0.6)); }
+    .subtitle { color: #a0a0ab; font-size: 1rem; font-weight: 500; letter-spacing: 0.3px; }
+    .nav-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; margin-bottom: 25px; }
+    .sticker-card-wrap { position: relative; width: 100%; }
+    .corner-sticker { position: absolute; top: -18px; right: -14px; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid #ffffff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65); background: #15151a; z-index: 5; pointer-events: none; transform: rotate(8deg); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .sticker-card-wrap:hover .corner-sticker { transform: rotate(14deg) scale(1.08); }
+    .nav-card { background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 22px 25px; display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: #fff; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 4px 20px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+    .nav-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent-color); transform: scaleY(0); transition: transform 0.3s ease; transform-origin: bottom; }
+    .nav-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(102, 252, 241, 0.4); background: rgba(20, 20, 25, 0.8); box-shadow: 0 10px 30px rgba(102, 252, 241, 0.15); }
+    .nav-card:hover::before { transform: scaleY(1); }
+    .card-content { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+    .card-title { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .card-desc { color: #8e8e98; font-size: 0.85rem; font-weight: 500; }
+    .arrow { color: var(--accent-color); font-size: 1.2rem; font-weight: 900; transition: transform 0.3s ease; }
+    .nav-card:hover .arrow { transform: translateX(5px); }
+    .meme-card { background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 18px 25px; width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.3); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .meme-card h3 { font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .meme-grid { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 5px; }
+    .animated-meme { width: 85px; height: 85px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.1); background: #15151a; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease; animation: floatMeme 4s ease-in-out infinite; }
+    .animated-meme:nth-child(1) { animation-delay: 0s; } .animated-meme:nth-child(2) { animation-delay: 1.2s; } .animated-meme:nth-child(3) { animation-delay: 2.4s; }
+    .animated-meme:hover { transform: scale(1.12) rotate(3deg); box-shadow: 0 0 20px var(--accent-glow); border-color: var(--accent-color); z-index: 2; }
+    @keyframes floatMeme { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .footer-text { margin-top: 30px; font-size: 0.75rem; color: #555; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
   </style>
 </head>
 <body>
-
   <div class="ambient-glow"></div>
-
   <div class="wrapper">
     <header class="animate-up delay-1">
       <h1>a7yr.shit.vc</h1>
@@ -288,50 +49,26 @@
     </header>
 
     <div class="nav-grid">
-      <!-- Live Dashboard -->
-      <a href="live.html" class="nav-card animate-up delay-2">
-        <div class="card-content">
-          <div class="card-title">🎧 Live Vibe Dashboard</div>
-          <div class="card-desc">Real-time music tracking & mood status</div>
-        </div>
+      <a href="/live" class="nav-card animate-up delay-2">
+        <div class="card-content"><div class="card-title">🎧 Live Vibe Dashboard</div><div class="card-desc">Real-time music tracking &amp; mood status</div></div>
         <div class="arrow">→</div>
       </a>
-
-      <!-- Favorites -->
-      <a href="favs.html" class="nav-card animate-up delay-3">
-        <div class="card-content">
-          <div class="card-title">♥ Favorite Songs</div>
-          <div class="card-desc">Top rotation tracks, snippets & lyrics</div>
-        </div>
+      <a href="/favs" class="nav-card animate-up delay-3">
+        <div class="card-content"><div class="card-title">♥ Favorite Songs</div><div class="card-desc">Top rotation tracks, snippets &amp; lyrics</div></div>
         <div class="arrow">→</div>
       </a>
-
-      <!-- About Me -->
-      <a href="about.html" class="nav-card animate-up delay-4">
-        <div class="card-content">
-          <div class="card-title">⚡ About Me</div>
-          <div class="card-desc">Who am I, hobbies, anime & aesthetic pics</div>
-        </div>
+      <a href="/about" class="nav-card animate-up delay-4">
+        <div class="card-content"><div class="card-title">⚡ About Me</div><div class="card-desc">Who am I, hobbies, anime &amp; aesthetic pics</div></div>
         <div class="arrow">→</div>
       </a>
-
-      <!-- Activity Tracker (Hidden) -->
-      <a href="activity.html" class="nav-card animate-up delay-5" style="display: none;">
-        <div class="card-content">
-          <div class="card-title">📱 What am I doing?</div>
-          <div class="card-desc">Making my privacy open source lol 💀</div>
-        </div>
+      <a href="/activity" class="nav-card animate-up delay-5" style="display: none;">
+        <div class="card-content"><div class="card-title">📱 What am I doing?</div><div class="card-desc">Making my privacy open source lol 💀</div></div>
         <div class="arrow">→</div>
       </a>
-
-      <!-- Marvel Progress with Corner Sticker -->
       <div class="sticker-card-wrap animate-up delay-6">
         <img src="277df454a051f9a317f4885fdcac2d03.jpg" alt="Shocked Cat" class="corner-sticker" />
-        <a href="marvel.html" class="nav-card">
-          <div class="card-content">
-            <div class="card-title">Marvel Progress 😻</div>
-            <div class="card-desc">omg 120 movies???</div>
-          </div>
+        <a href="/marvel" class="nav-card">
+          <div class="card-content"><div class="card-title">Marvel Progress 😻</div><div class="card-desc">omg 120 movies???</div></div>
           <div class="arrow">→</div>
         </a>
       </div>
@@ -346,10 +83,7 @@
       </div>
     </div>
 
-    <div class="footer-text animate-up delay-7">
-      Welcome to my corner of the internet
-    </div>
+    <div class="footer-text animate-up delay-7">Welcome to my corner of the internet</div>
   </div>
-
 </body>
 </html>
