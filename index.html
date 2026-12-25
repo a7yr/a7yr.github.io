@@ -114,60 +114,63 @@
       }, { passive: true });
       window.addEventListener("mouseleave", () => { mouse.active = false; });
 
-      const stars = Array.from({ length: 65 }, () => ({
+      // Deep space starfield with subtle color tint
+      const stars = Array.from({ length: 85 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: Math.random() * 1.4 + 0.3,
-        a: Math.random() * 0.6 + 0.2,
-        speed: Math.random() * 0.08 + 0.02,
-        twinkle: Math.random() * Math.PI * 2
+        r: Math.random() * 1.3 + 0.25,
+        a: Math.random() * 0.55 + 0.2,
+        speed: Math.random() * 0.06 + 0.015,
+        twinkle: Math.random() * Math.PI * 2,
+        tint: Math.random() > 0.8 ? "102, 252, 241" : "235, 240, 248"
       }));
 
+      // Shooting stars
       const shooters = [];
       function spawnShooter() {
         shooters.push({
-          x: Math.random() * w * 0.8 + w * 0.1,
+          x: Math.random() * w * 0.85 + w * 0.1,
           y: Math.random() * h * 0.35,
-          vx: -(Math.random() * 5 + 6),
-          vy: Math.random() * 2.5 + 2,
+          vx: -(Math.random() * 6 + 7),
+          vy: Math.random() * 2.5 + 2.2,
           life: 1,
-          len: Math.random() * 70 + 60
+          len: Math.random() * 80 + 70
         });
       }
 
+      // Click particle burst
       const sparks = [];
       window.addEventListener("click", (e) => {
-        for (let i = 0; i < 8; i++) {
-          const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
-          const spd = Math.random() * 2.2 + 0.8;
+        for (let i = 0; i < 10; i++) {
+          const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.25;
+          const spd = Math.random() * 2.4 + 0.9;
           sparks.push({
             x: e.clientX,
             y: e.clientY,
             vx: Math.cos(ang) * spd,
             vy: Math.sin(ang) * spd,
             life: 1,
-            r: Math.random() * 1.8 + 1
+            r: Math.random() * 1.6 + 0.8
           });
         }
       });
 
-      const now = new Date();
-      const isChristmasSeason = now.getMonth() === 11 && now.getDate() >= 20 && now.getDate() <= 27;
-      let flyer = null;
-      let lastFlyerAt = performance.now() - 8000;
+      // Pure Vector Spaceship / Interceptor
+      let ship = null;
+      let lastShipAt = performance.now() - 10000;
 
-      function spawnFlyer() {
+      function spawnShip() {
         const goingRight = Math.random() > 0.5;
-        flyer = {
-          x: goingRight ? -120 : w + 120,
-          y: Math.random() * (h * 0.4) + 55,
-          vx: goingRight ? 2.4 : -2.4,
+        ship = {
+          x: goingRight ? -90 : w + 90,
+          y: Math.random() * (h * 0.38) + 70,
+          vx: goingRight ? 3.2 : -3.2,
           bob: Math.random() * Math.PI * 2,
-          emoji: isChristmasSeason ? "🎅🛷🦌" : "🛸",
-          trail: []
+          exhaust: []
         };
       }
 
+      // Triple-click empty background to summon the ship
       let bgClicks = 0, bgTimer = null;
       window.addEventListener("click", (e) => {
         if (e.target.closest("a, button, input, textarea")) return;
@@ -176,9 +179,82 @@
         bgTimer = setTimeout(() => { bgClicks = 0; }, 700);
         if (bgClicks === 3) {
           bgClicks = 0;
-          spawnFlyer();
+          spawnShip();
         }
       });
+
+      function drawShip(ctx, x, y, dir, bobOffset, t) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(dir, 1);
+        ctx.rotate(Math.cos(bobOffset) * 0.04); // slight pitch with motion
+
+        // Thruster flame (flickers behind the engine)
+        const flicker = 0.8 + Math.random() * 0.55;
+        const flameGrad = ctx.createLinearGradient(-16, 0, -46 * flicker, 0);
+        flameGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        flameGrad.addColorStop(0.25, "rgba(102, 252, 241, 0.9)");
+        flameGrad.addColorStop(1, "rgba(102, 252, 241, 0)");
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(-16, -3.2);
+        ctx.lineTo(-46 * flicker, 0);
+        ctx.lineTo(-16, 3.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle outer glow
+        ctx.shadowColor = "#66fcf1";
+        ctx.shadowBlur = 14;
+
+        // Upper & lower swept wings
+        ctx.fillStyle = "#1f2933";
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(-19, -11);
+        ctx.lineTo(-4, -3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(-19, 11);
+        ctx.lineTo(-4, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Sleek main hull
+        const hullGrad = ctx.createLinearGradient(-18, -5, 24, 5);
+        hullGrad.addColorStop(0, "#7b8794");
+        hullGrad.addColorStop(0.55, "#e4e7eb");
+        hullGrad.addColorStop(1, "#9aa5b1");
+        ctx.fillStyle = hullGrad;
+        ctx.beginPath();
+        ctx.moveTo(24, 0);           // sharp nose
+        ctx.quadraticCurveTo(8, -5.5, -16, -4);
+        ctx.lineTo(-18, 0);
+        ctx.lineTo(-16, 4);
+        ctx.quadraticCurveTo(8, 5.5, 24, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cyan cockpit glass
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = "#66fcf1";
+        ctx.beginPath();
+        ctx.ellipse(6, -0.5, 6.5, 2.1, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wingtip strobe light
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = (Math.floor(t / 180) % 2 === 0) ? "#66fcf1" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-18, -10.5, 1.2, 0, Math.PI * 2);
+        ctx.arc(-18, 10.5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
 
       function loop(t) {
         ctx.clearRect(0, 0, w, h);
@@ -186,37 +262,41 @@
         mouse.x += (mouse.tx - mouse.x) * 0.08;
         mouse.y += (mouse.ty - mouse.y) * 0.08;
 
+        // 1. Soft mouse spotlight
         if (mouse.active) {
-          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 240);
-          grad.addColorStop(0, "rgba(102, 252, 241, 0.09)");
+          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 260);
+          grad.addColorStop(0, "rgba(102, 252, 241, 0.08)");
           grad.addColorStop(1, "rgba(102, 252, 241, 0)");
           ctx.fillStyle = grad;
-          ctx.fillRect(mouse.x - 240, mouse.y - 240, 480, 480);
+          ctx.fillRect(mouse.x - 260, mouse.y - 260, 520, 520);
         }
 
+        // 2. Parallax stars
         const px = ((mouse.x / (w || 1)) - 0.5) * 18;
         const py = ((mouse.y / (h || 1)) - 0.5) * 18;
         for (const s of stars) {
           s.y += s.speed;
           if (s.y > h) { s.y = -4; s.x = Math.random() * w; }
-          const twinkle = 0.75 + Math.sin(t * 0.002 + s.twinkle) * 0.25;
-          ctx.fillStyle = `rgba(241, 241, 244, ${s.a * twinkle})`;
+          const twinkle = 0.72 + Math.sin(t * 0.002 + s.twinkle) * 0.28;
+          ctx.fillStyle = `rgba(${s.tint}, ${s.a * twinkle})`;
           ctx.beginPath();
           ctx.arc(s.x - px * s.r, s.y - py * s.r, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // 3. Shooting stars
         if (Math.random() < 0.004 && shooters.length < 2) spawnShooter();
         for (let i = shooters.length - 1; i >= 0; i--) {
           const sh = shooters[i];
           sh.x += sh.vx;
           sh.y += sh.vy;
-          sh.life -= 0.018;
+          sh.life -= 0.017;
           if (sh.life <= 0) { shooters.splice(i, 1); continue; }
           const tailX = sh.x - sh.vx * (sh.len / 8);
           const tailY = sh.y - sh.vy * (sh.len / 8);
           const g = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
-          g.addColorStop(0, `rgba(102, 252, 241, ${sh.life})`);
+          g.addColorStop(0, `rgba(255, 255, 255, ${sh.life})`);
+          g.addColorStop(0.25, `rgba(102, 252, 241, ${sh.life * 0.9})`);
           g.addColorStop(1, "rgba(102, 252, 241, 0)");
           ctx.strokeStyle = g;
           ctx.lineWidth = 1.6;
@@ -226,43 +306,48 @@
           ctx.stroke();
         }
 
-        if (!flyer && t - lastFlyerAt > 18000 && Math.random() < 0.01) {
-          spawnFlyer();
-          lastFlyerAt = t;
+        // 4. Vector Spaceship + plasma trail
+        if (!ship && t - lastShipAt > 18000 && Math.random() < 0.01) {
+          spawnShip();
+          lastShipAt = t;
         }
-        if (flyer) {
-          flyer.x += flyer.vx;
-          flyer.bob += 0.04;
-          const fy = flyer.y + Math.sin(flyer.bob) * 6;
-          flyer.trail.push({ x: flyer.x, y: fy, life: 1 });
-          if (flyer.trail.length > 22) flyer.trail.shift();
+        if (ship) {
+          ship.x += ship.vx;
+          ship.bob += 0.045;
+          const sy = ship.y + Math.sin(ship.bob) * 6;
+          const dir = ship.vx >= 0 ? 1 : -1;
 
-          for (const p of flyer.trail) {
-            p.life -= 0.045;
-            if (p.life <= 0) continue;
-            ctx.fillStyle = isChristmasSeason
-              ? `rgba(255, 220, 130, ${p.life * 0.55})`
-              : `rgba(102, 252, 241, ${p.life * 0.55})`;
+          // Spawn plasma exhaust particles behind the tail
+          ship.exhaust.push({
+            x: ship.x - dir * 20,
+            y: sy + (Math.random() - 0.5) * 2.5,
+            vx: -dir * (Math.random() * 1.2 + 0.6),
+            vy: (Math.random() - 0.5) * 0.4,
+            life: 1,
+            r: Math.random() * 1.8 + 0.8
+          });
+
+          for (let i = ship.exhaust.length - 1; i >= 0; i--) {
+            const p = ship.exhaust[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.035;
+            if (p.life <= 0) { ship.exhaust.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(102, 252, 241, ${p.life * 0.55})`;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, 2 * p.life, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          ctx.save();
-          ctx.translate(flyer.x, fy);
-          if (flyer.vx < 0) ctx.scale(-1, 1);
-          ctx.font = "20px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(flyer.emoji, 0, 0);
-          ctx.restore();
+          drawShip(ctx, ship.x, sy, dir, ship.bob, t);
 
-          if (flyer.x < -160 || flyer.x > w + 160) {
-            flyer = null;
-            lastFlyerAt = t;
+          if (ship.x < -120 || ship.x > w + 120) {
+            ship = null;
+            lastShipAt = t;
           }
         }
 
+        // 5. Click sparkles
         for (let i = sparks.length - 1; i >= 0; i--) {
           const sp = sparks[i];
           sp.x += sp.vx;
