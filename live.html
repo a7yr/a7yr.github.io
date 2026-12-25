@@ -30,13 +30,18 @@
     .album-art-lg { width: 92px; height: 92px; border-radius: 12px; background: #15151a; object-fit: cover; flex-shrink: 0; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6); }
     .track-info-lg h2 { font-size: 1.3rem; font-weight: 800; line-height: 1.3; margin-bottom: 5px; color: #ffffff; }
     .track-info-lg p { color: #a5a5b0; font-size: 0.95rem; font-weight: 500; }
-    .history-section h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 15px; letter-spacing: -0.3px; color: #ffffff; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .history-section h3 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; margin: 0; }
+    .clear-history-btn { display: none; background: rgba(248, 113, 113, 0.14); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 7px; padding: 5px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+    .clear-history-btn:hover { background: rgba(248, 113, 113, 0.25); }
+    body.admin-mode .clear-history-btn { display: inline-flex; align-items: center; gap: 5px; }
     .vibe-list { display: flex; flex-direction: column; gap: 10px; }
     .vibe-item { background: #0d0d10; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 14px; padding: 12px 15px; display: flex; align-items: center; gap: 14px; }
     .album-art-sm { width: 48px; height: 48px; border-radius: 8px; background: #15151a; object-fit: cover; flex-shrink: 0; }
     .track-info-sm h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; color: #f0f0f5; }
     .track-info-sm p { color: #888892; font-size: 0.83rem; font-weight: 500; }
-    .track-time-sm { font-size: 0.72rem; color: #6e6e7a; text-align: right; font-weight: 600; display: flex; flex-direction: column; gap: 3px; min-width: 65px; flex-shrink: 0; }
+    .track-time-sm { font-size: 0.72rem; color: #6e6e7a; text-align: right; font-weight: 600; display: flex; flex-direction: column; gap: 2px; min-width: 72px; flex-shrink: 0; }
+    .track-time-sm .date-lbl { color: #a5a5b0; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2px; }
     .track-time-sm .now { color: var(--accent-color); animation: pulseText 1.5s infinite ease-in-out; }
     @keyframes pulseText { 0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--accent-glow); } 50% { opacity: 0.5; text-shadow: none; } }
   </style>
@@ -79,7 +84,10 @@
     </div>
 
     <div class="history-section">
-      <h3>Recent Activities ^_^</h3>
+      <div class="history-header">
+        <h3>Recent Activities ^_^</h3>
+        <button id="clearHistoryBtn" class="clear-history-btn">🗑 Clear All</button>
+      </div>
       <div class="vibe-list" id="vibeHistoryList">
         <div class="vibe-item"><div class="track-info-sm" style="flex: 1;"><h4>Syncing Permanent FIFO Stack...</h4><p>Please wait a moment</p></div></div>
       </div>
@@ -110,6 +118,18 @@
       await set(ref(db, "current_mood"), { text: cleanText, updatedAt: new Date().toISOString() });
       statusElem.innerText = cleanText;
       input.value = "";
+    });
+
+    // Clear all recent songs (Admin only)
+    document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      if (!confirm("Clear all recent songs history?")) return;
+      try {
+        await set(ref(db, "recent_history"), null);
+        renderHistoryUI([], false);
+      } catch (e) {
+        alert("Failed to clear history — make sure you're signed in at /login.");
+      }
     });
 
     function fetchUniversalMood() {
@@ -143,6 +163,14 @@
       return timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }) : "--:--";
     }
 
+    function formatDateStr(timestamp) {
+      if (!timestamp) return "";
+      const d = new Date(timestamp);
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) return "Today";
+      return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+    }
+
     function renderHistoryUI(historyArray, isCurrentlyPlaying) {
       const historyContainer = document.getElementById('vibeHistoryList');
       if (!historyArray?.length) {
@@ -153,7 +181,12 @@
         <div class="vibe-item">
           <img class="album-art-sm" src="${item.art || CLEAN_FALLBACK_SVG}" alt=""/>
           <div class="track-info-sm" style="flex: 1;"><h4>${item.title || "Unknown"}</h4><p>${item.artist || "Unknown"}</p></div>
-          <div class="track-time-sm">${i === 0 && isCurrentlyPlaying ? `<div>${formatTimeStr(item.startTime)}</div><div class="now">- Now</div>` : `<div>${formatTimeStr(item.startTime)}</div><div>- ${formatTimeStr(item.endTime)}</div>`}</div>
+          <div class="track-time-sm">
+            <div class="date-lbl">${formatDateStr(item.startTime)}</div>
+            ${i === 0 && isCurrentlyPlaying
+              ? `<div>${formatTimeStr(item.startTime)}</div><div class="now">- Now</div>`
+              : `<div>${formatTimeStr(item.startTime)}</div><div>- ${formatTimeStr(item.endTime)}</div>`}
+          </div>
         </div>`).join("");
     }
 
