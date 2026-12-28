@@ -934,7 +934,7 @@
         pushCloud();
       }
 
-      // === PLAYER (VIDLINK DEFAULT) ===
+      // === PLAYER (VIDLINK DEFAULT + RESUME STARTAT) ===
       function buildEmbedUrl(item) {
         const isTv = item.media_type === "tv";
         const s = item.season || 1;
@@ -960,6 +960,12 @@
           nextbutton: prefs.autoplayNext ? "true" : "false",
           player: prefs.playerSkin || "default"
         });
+
+        const saved = loadJSON(CW_KEY, {})[cwKey(item)];
+        if (saved && saved.currentTime > 5) {
+          p.set("startAt", String(Math.floor(saved.currentTime)));
+        }
+
         return isTv
           ? `https://vidlink.pro/tv/${item.id}/${s}/${e}?${p.toString()}`
           : `https://vidlink.pro/movie/${item.id}?${p.toString()}`;
