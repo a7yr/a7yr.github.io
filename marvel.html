@@ -31,10 +31,10 @@
       width: 100%;
       max-width: 760px;
       margin: 0 auto;
-      padding: 16px 12px 64px;
+      padding: 20px 14px 80px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 22px;
     }
 
     /* Header */
@@ -43,11 +43,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 6px 4px 10px;
+      padding: 4px 2px;
     }
     .brand {
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       letter-spacing: -0.4px;
       color: var(--accent);
       text-decoration: none;
@@ -57,32 +57,37 @@
       text-decoration: none;
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 99px;
       background: var(--surface);
       border: 1px solid var(--border);
     }
 
-    .overall {
+    /* OG Progress + Stats Strip */
+    .progress-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 14px;
     }
     .overall-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
+      align-items: baseline;
+      font-size: 1.02rem;
+      font-weight: 800;
     }
-    .overall-top span:last-child { color: var(--accent); }
+    .overall-top span:last-child {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
     .bar {
       width: 100%;
-      height: 6px;
+      height: 8px;
       background: #1d1d28;
       border-radius: 99px;
       overflow: hidden;
@@ -94,7 +99,39 @@
       transition: width 0.25s ease;
     }
 
-    /* Sections */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .stat-lbl {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Sections list with breathing room */
+    #sections {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
     .section {
       width: 100%;
       background: var(--surface);
@@ -107,7 +144,7 @@
       background: transparent;
       border: none;
       color: var(--text);
-      padding: 14px;
+      padding: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -118,16 +155,16 @@
     .sec-title {
       font-size: 0.86rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.35px;
       min-width: 0;
       flex: 1;
     }
     .sec-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-shrink: 0;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--muted);
       font-weight: 700;
     }
@@ -150,6 +187,7 @@
       display: none;
       flex-direction: column;
       border-top: 1px solid var(--border);
+      padding: 4px 0;
     }
     .section.open .section-body { display: flex; }
 
@@ -158,8 +196,8 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 12px 14px;
+      gap: 8px;
+      padding: 14px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       overflow: hidden;
     }
@@ -170,27 +208,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .movie-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
       flex: 1;
     }
 
     .chk {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
       border: 1.5px solid #3c3c4e;
       background: transparent;
       color: var(--accent-ink);
       display: grid;
       place-items: center;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 900;
       cursor: pointer;
       flex-shrink: 0;
@@ -205,12 +243,12 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
     .movie-title {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.3;
       word-break: break-word;
     }
     .movie-item.is-done .movie-title {
@@ -218,7 +256,7 @@
       color: var(--muted);
     }
     .movie-num {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: var(--muted);
       font-weight: 600;
     }
@@ -226,55 +264,54 @@
     .movie-right {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .rating-badge {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: var(--accent);
       white-space: nowrap;
-      max-width: 96px;
+      max-width: 100px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       display: grid;
       place-items: center;
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       cursor: pointer;
       flex-shrink: 0;
-      text-decoration: none;
     }
     .icon-btn:hover { border-color: rgba(102, 252, 241, 0.5); color: var(--accent); }
 
     /* Full-width wrapped review note underneath */
     .movie-review {
-      margin-left: 30px;
-      padding: 8px 10px;
+      margin-left: 34px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border-left: 2px solid rgba(102, 252, 241, 0.45);
-      font-size: 0.8rem;
-      line-height: 1.48;
-      color: #c8c8d8;
+      background: rgba(255, 255, 255, 0.035);
+      border-left: 2.5px solid rgba(102, 252, 241, 0.5);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #cfcfde;
       white-space: pre-wrap;
       word-break: break-word;
       overflow-wrap: anywhere;
-      max-width: calc(100% - 30px);
+      max-width: calc(100% - 34px);
     }
 
     /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -292,9 +329,9 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
-    .modal h3 { font-size: 0.96rem; font-weight: 800; }
+    .modal h3 { font-size: 0.98rem; font-weight: 800; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
     .field input, .field textarea {
@@ -308,18 +345,18 @@
       outline: none;
     }
     .field input:focus, .field textarea:focus { border-color: var(--accent); }
-    .field textarea { min-height: 120px; resize: vertical; line-height: 1.45; }
+    .field textarea { min-height: 130px; resize: vertical; line-height: 1.48; }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
     .btn {
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 9px 15px;
       border-radius: 10px;
       font-size: 0.8rem;
       font-weight: 800;
@@ -339,13 +376,27 @@
       <a class="back" href="https://a7yr.shit.vc/">← back</a>
     </header>
 
-    <div class="overall">
+    <section class="progress-card">
       <div class="overall-top">
-        <span>OVERALL PROGRESS</span>
-        <span id="overallText">0/0</span>
+        <span id="overallText">0 / 120 Watched</span>
+        <span id="overallPctTop">0%</span>
       </div>
       <div class="bar"><div class="bar-fill" id="overallFill" style="width:0%"></div></div>
-    </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="watchedVal">0</div>
+          <div class="stat-lbl">WATCHED</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="leftVal">120</div>
+          <div class="stat-lbl">LEFT</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="pctVal">0%</div>
+          <div class="stat-lbl">COMPLETE</div>
+        </div>
+      </div>
+    </section>
 
     <div id="sections"></div>
   </div>
@@ -371,7 +422,8 @@
 
   <script>
     (() => {
-      const STORE = "a7yr_marvel_v2";
+      const STORE = "a7yr_marvel_v3";
+      const OLD_STORE = "a7yr_marvel_v2";
 
       const SECTIONS = [
         {
@@ -416,6 +468,153 @@
             { id: 21, title: "Captain Marvel (2019)" },
             { id: 22, title: "Avengers: Endgame (2019)" }
           ]
+        },
+        {
+          id: "phase4",
+          title: "SECTION 4 — MCU PHASE 4",
+          open: false,
+          items: [
+            { id: 23, title: "Spider-Man: Far From Home (2019)" },
+            { id: 24, title: "WandaVision (2021)" },
+            { id: 25, title: "The Falcon and the Winter Soldier (2021)" },
+            { id: 26, title: "Loki — Season 1 (2021)" },
+            { id: 27, title: "Black Widow (2021)" },
+            { id: 28, title: "What If...? — Season 1 (2021)" },
+            { id: 29, title: "Shang-Chi and the Legend of the Ten Rings (2021)" },
+            { id: 30, title: "Eternals (2021)" },
+            { id: 31, title: "Hawkeye (2021)" },
+            { id: 32, title: "Spider-Man: No Way Home (2021)" },
+            { id: 33, title: "Moon Knight (2022)" },
+            { id: 34, title: "Doctor Strange in the Multiverse of Madness (2022)" },
+            { id: 35, title: "Ms. Marvel (2022)" },
+            { id: 36, title: "Thor: Love and Thunder (2022)" },
+            { id: 37, title: "I Am Groot — Season 1 (2022)" },
+            { id: 38, title: "She-Hulk: Attorney at Law (2022)" },
+            { id: 39, title: "Werewolf by Night (2022)" },
+            { id: 40, title: "Black Panther: Wakanda Forever (2022)" },
+            { id: 41, title: "The Guardians of the Galaxy Holiday Special (2022)" }
+          ]
+        },
+        {
+          id: "phase5",
+          title: "SECTION 5 — MCU PHASE 5",
+          open: false,
+          items: [
+            { id: 42, title: "Ant-Man and the Wasp: Quantumania (2023)" },
+            { id: 43, title: "Guardians of the Galaxy Vol. 3 (2023)" },
+            { id: 44, title: "Secret Invasion (2023)" },
+            { id: 45, title: "I Am Groot — Season 2 (2023)" },
+            { id: 46, title: "Loki — Season 2 (2023)" },
+            { id: 47, title: "The Marvels (2023)" },
+            { id: 48, title: "What If...? — Season 2 (2023)" },
+            { id: 49, title: "Echo (2024)" },
+            { id: 50, title: "Deadpool & Wolverine (2024)" },
+            { id: 51, title: "Agatha All Along (2024)" },
+            { id: 52, title: "What If...? — Season 3 (2024)" },
+            { id: 53, title: "Your Friendly Neighborhood Spider-Man (2025)" },
+            { id: 54, title: "Captain America: Brave New World (2025)" },
+            { id: 55, title: "Daredevil: Born Again (2025)" },
+            { id: 56, title: "Thunderbolts* (2025)" }
+          ]
+        },
+        {
+          id: "phase6",
+          title: "SECTION 6 — MCU PHASE 6 & TV TIE-INS",
+          open: false,
+          items: [
+            { id: 57, title: "Ironheart (2025)" },
+            { id: 58, title: "The Fantastic Four: First Steps (2025)" },
+            { id: 59, title: "Eyes of Wakanda (2025)" },
+            { id: 60, title: "Marvel Zombies (2025)" },
+            { id: 61, title: "Wonder Man (2025)" },
+            { id: 62, title: "Avengers: Doomsday (2026)" },
+            { id: 63, title: "Spider-Man: Brand New Day (2026)" },
+            { id: 64, title: "Avengers: Secret Wars (2027)" },
+            { id: 65, title: "Agents of S.H.I.E.L.D. — S1 (2013)" },
+            { id: 66, title: "Agents of S.H.I.E.L.D. — S2 (2014)" },
+            { id: 67, title: "Agents of S.H.I.E.L.D. — S3 (2015)" },
+            { id: 68, title: "Agents of S.H.I.E.L.D. — S4 (2016)" },
+            { id: 69, title: "Agents of S.H.I.E.L.D. — S5 (2017)" },
+            { id: 70, title: "Agents of S.H.I.E.L.D. — S6 (2019)" },
+            { id: 71, title: "Agents of S.H.I.E.L.D. — S7 (2020)" },
+            { id: 72, title: "Agent Carter — S1 (2015)" },
+            { id: 73, title: "Agent Carter — S2 (2016)" }
+          ]
+        },
+        {
+          id: "defenders",
+          title: "SECTION 7 — NETFLIX DEFENDERS SAGA",
+          open: false,
+          items: [
+            { id: 74, title: "Daredevil — S1 (2015)" },
+            { id: 75, title: "Jessica Jones — S1 (2015)" },
+            { id: 76, title: "Daredevil — S2 (2016)" },
+            { id: 77, title: "Luke Cage — S1 (2016)" },
+            { id: 78, title: "Iron Fist — S1 (2017)" },
+            { id: 79, title: "The Defenders (2017)" },
+            { id: 80, title: "The Punisher — S1 (2017)" },
+            { id: 81, title: "Jessica Jones — S2 (2018)" },
+            { id: 82, title: "Luke Cage — S2 (2018)" },
+            { id: 83, title: "Iron Fist — S2 (2018)" },
+            { id: 84, title: "Daredevil — S3 (2018)" },
+            { id: 85, title: "The Punisher — S2 (2019)" },
+            { id: 86, title: "Jessica Jones — S3 (2019)" }
+          ]
+        },
+        {
+          id: "spidey_legacy",
+          title: "SECTION 8 — LEGACY SPIDER-MAN & SONY",
+          open: false,
+          items: [
+            { id: 87, title: "Spider-Man (2002)" },
+            { id: 88, title: "Spider-Man 2 (2004)" },
+            { id: 89, title: "Spider-Man 3 (2007)" },
+            { id: 90, title: "The Amazing Spider-Man (2012)" },
+            { id: 91, title: "The Amazing Spider-Man 2 (2014)" },
+            { id: 92, title: "Venom (2018)" },
+            { id: 93, title: "Spider-Man: Into the Spider-Verse (2018)" },
+            { id: 94, title: "Venom: Let There Be Carnage (2021)" },
+            { id: 95, title: "Morbius (2022)" },
+            { id: 96, title: "Spider-Man: Across the Spider-Verse (2023)" },
+            { id: 97, title: "Madame Web (2024)" },
+            { id: 98, title: "Venom: The Last Dance (2024)" },
+            { id: 99, title: "Kraven the Hunter (2024)" }
+          ]
+        },
+        {
+          id: "xmen_legacy",
+          title: "SECTION 9 — FOX X-MEN, DEADPOOL & F4",
+          open: false,
+          items: [
+            { id: 100, title: "X-Men (2000)" },
+            { id: 101, title: "X2: X-Men United (2003)" },
+            { id: 102, title: "X-Men: The Last Stand (2006)" },
+            { id: 103, title: "X-Men Origins: Wolverine (2009)" },
+            { id: 104, title: "X-Men: First Class (2011)" },
+            { id: 105, title: "The Wolverine (2013)" },
+            { id: 106, title: "X-Men: Days of Future Past (2014)" },
+            { id: 107, title: "Deadpool (2016)" },
+            { id: 108, title: "X-Men: Apocalypse (2016)" },
+            { id: 109, title: "Logan (2017)" },
+            { id: 110, title: "Deadpool 2 (2018)" },
+            { id: 111, title: "Dark Phoenix (2019)" },
+            { id: 112, title: "The New Mutants (2020)" },
+            { id: 113, title: "Fantastic Four (2005)" },
+            { id: 114, title: "Fantastic Four: Rise of the Silver Surfer (2007)" },
+            { id: 115, title: "Fantastic Four (2015)" }
+          ]
+        },
+        {
+          id: "bonus",
+          title: "SECTION 10 — BONUS MARVEL CLASSICS",
+          open: false,
+          items: [
+            { id: 116, title: "Blade (1998)" },
+            { id: 117, title: "Blade II (2002)" },
+            { id: 118, title: "Daredevil (2003)" },
+            { id: 119, title: "Elektra (2005)" },
+            { id: 120, title: "Ghost Rider (2007)" }
+          ]
         }
       ];
 
@@ -434,12 +633,18 @@
         12: { done: true, rating: "10/10", review: "peak hai bhaiii 😭😭, ant man will return i screamed lol, I loved the story line" }
       };
 
-      const state = Object.assign({}, SEED_STATE, JSON.parse(localStorage.getItem(STORE) || "{}"));
+      const prevSaved = JSON.parse(localStorage.getItem(OLD_STORE) || "{}");
+      const currentSaved = JSON.parse(localStorage.getItem(STORE) || "{}");
+      const state = Object.assign({}, SEED_STATE, prevSaved, currentSaved);
       const saveState = () => localStorage.setItem(STORE, JSON.stringify(state));
 
       const sectionsEl = document.getElementById("sections");
       const overallText = document.getElementById("overallText");
+      const overallPctTop = document.getElementById("overallPctTop");
       const overallFill = document.getElementById("overallFill");
+      const watchedVal = document.getElementById("watchedVal");
+      const leftVal = document.getElementById("leftVal");
+      const pctVal = document.getElementById("pctVal");
 
       const modalBg = document.getElementById("modalBg");
       const modalTitle = document.getElementById("modalTitle");
@@ -450,7 +655,7 @@
       function openEditor(item) {
         editingId = item.id;
         const entry = state[item.id] || { done: false, rating: "", review: "" };
-        modalTitle.textContent = `${item.title}`;
+        modalTitle.textContent = item.title;
         ratingInput.value = entry.rating || "";
         reviewInput.value = entry.review || "";
         modalBg.classList.add("open");
@@ -567,8 +772,15 @@
           sectionsEl.appendChild(card);
         });
 
-        overallText.textContent = `${doneTotal}/${total}`;
-        overallFill.style.width = total ? `${(doneTotal / total) * 100}%` : "0%";
+        const left = Math.max(0, total - doneTotal);
+        const pct = total ? Math.round((doneTotal / total) * 100) : 0;
+
+        overallText.textContent = `${doneTotal} / ${total} Watched`;
+        overallPctTop.textContent = `${pct}%`;
+        overallFill.style.width = `${pct}%`;
+        watchedVal.textContent = doneTotal;
+        leftVal.textContent = left;
+        pctVal.textContent = `${pct}%`;
       }
 
       render();
