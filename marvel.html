@@ -53,11 +53,6 @@
       color: var(--accent);
       text-decoration: none;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
     .pill {
       color: var(--text);
       text-decoration: none;
@@ -67,11 +62,6 @@
       border-radius: 99px;
       background: var(--surface);
       border: 1px solid var(--border);
-    }
-    .pill.admin-on {
-      color: var(--accent-ink);
-      background: var(--accent);
-      border-color: transparent;
     }
 
     /* OG Progress + Stats Strip */
@@ -204,6 +194,11 @@
       white-space: nowrap;
     }
 
+    /* Hide dropdown + mark watched unless signed in as admin */
+    body:not(.is-admin) .up-next-actions {
+      display: none;
+    }
+
     /* Sections list with breathing room */
     #sections {
       display: flex;
@@ -248,16 +243,20 @@
       font-weight: 700;
     }
     .mini-bar {
-      width: 48px;
-      height: 5px;
+      display: inline-block;
+      width: 54px;
+      height: 6px;
       background: #232330;
       border-radius: 99px;
       overflow: hidden;
+      vertical-align: middle;
     }
     .mini-fill {
+      display: block;
       height: 100%;
       background: var(--accent);
       border-radius: 99px;
+      transition: width 0.2s ease;
     }
     .chev { font-size: 0.72rem; color: var(--muted); transition: transform 0.2s ease; }
     .section.open .chev { transform: rotate(180deg); }
@@ -372,9 +371,7 @@
 
     /* Locked viewer state */
     body:not(.is-admin) .chk,
-    body:not(.is-admin) .icon-btn,
-    body:not(.is-admin) .up-next-btn,
-    body:not(.is-admin) .up-next-select {
+    body:not(.is-admin) .icon-btn {
       opacity: 0.55;
       cursor: not-allowed;
     }
@@ -461,10 +458,7 @@
   <div class="wrap">
     <header class="topbar">
       <a class="brand" href="https://a7yr.shit.vc/">a7yr // marvel</a>
-      <div class="top-actions">
-        <a class="pill" id="authBadge" href="/login.html">viewer (locked)</a>
-        <a class="pill" href="https://a7yr.shit.vc/">← back</a>
-      </div>
+      <a class="pill" href="https://a7yr.shit.vc/">← back</a>
     </header>
 
     <section class="progress-card">
@@ -701,7 +695,6 @@
         return true;
       };
 
-      const authBadge = document.getElementById("authBadge");
       const sectionsEl = document.getElementById("sections");
       const overallText = document.getElementById("overallText");
       const overallPctTop = document.getElementById("overallPctTop");
@@ -722,17 +715,10 @@
       const reviewInput = document.getElementById("reviewInput");
       let editingId = null;
 
-      function requireAdmin() {
-        if (isAdmin) return true;
-        window.location.href = "/login.html";
-        return false;
-      }
-
       function syncAuthUI() {
         document.body.classList.toggle("is-admin", isAdmin);
-        authBadge.textContent = isAdmin ? "admin ✓" : "viewer (locked)";
-        authBadge.classList.toggle("admin-on", isAdmin);
         upNextSelect.disabled = !isAdmin;
+        upNextDoneBtn.disabled = !isAdmin;
       }
 
       window.addEventListener("admin-auth-change", (e) => {
@@ -742,7 +728,7 @@
       });
 
       function openEditor(item) {
-        if (!requireAdmin()) return;
+        if (!isAdmin) return;
         editingId = item.id;
         const entry = state[item.id] || { done: false, rating: "", review: "" };
         modalTitle.textContent = item.title;
@@ -756,7 +742,7 @@
       modalBg.addEventListener("click", e => { if (e.target === modalBg) modalBg.classList.remove("open"); });
 
       document.getElementById("saveBtn").addEventListener("click", () => {
-        if (!requireAdmin() || editingId == null) return;
+        if (!isAdmin || editingId == null) return;
         const prev = state[editingId] || { done: false, rating: "", review: "" };
         state[editingId] = {
           done: prev.done,
@@ -776,6 +762,7 @@
         SECTIONS.forEach(sec => {
           const secTotal = sec.items.length;
           const secDone = sec.items.filter(i => state[i.id]?.done).length;
+          const secPct = secTotal ? (secDone / secTotal) * 100 : 0;
           total += secTotal;
           doneTotal += secDone;
 
@@ -789,7 +776,7 @@
             <span class="sec-title">${sec.title}</span>
             <span class="sec-right">
               <span>${secDone}/${secTotal}</span>
-              <span class="mini-bar"><span class="mini-fill" style="width:${(secDone / secTotal) * 100}%"></span></span>
+              <span class="mini-bar"><span class="mini-fill" style="width:${secPct}%;${secDone === secTotal ? "background:var(--done);" : ""}"></span></span>
               <span class="chev">▼</span>
             </span>
           `;
@@ -818,7 +805,7 @@
             chk.disabled = !isAdmin;
             chk.textContent = entry.done ? "✓" : "";
             chk.addEventListener("click", () => {
-              if (!requireAdmin()) return;
+              if (!isAdmin) return;
               state[item.id] = { ...entry, done: !entry.done };
               saveState();
               render();
@@ -843,7 +830,7 @@
             editBtn.className = "icon-btn";
             editBtn.type = "button";
             editBtn.disabled = !isAdmin;
-            editBtn.title = isAdmin ? "Rate & Review" : "Admin sign-in required";
+            editBtn.title = "Rate & Review";
             editBtn.textContent = "★";
             editBtn.addEventListener("click", () => openEditor(item));
 
@@ -892,7 +879,7 @@
         upNextSelect.disabled = !isAdmin;
 
         upNextSelect.onchange = () => {
-          if (!requireAdmin()) return;
+          if (!isAdmin) return;
           localStorage.setItem(WATCHING_KEY, String(Number(upNextSelect.value)));
           render();
         };
@@ -906,7 +893,7 @@
           upNextDoneBtn.disabled = !isAdmin;
           upNextDoneBtn.textContent = state[currentItem.id]?.done ? "watched ✓" : "mark watched";
           upNextDoneBtn.onclick = () => {
-            if (!requireAdmin()) return;
+            if (!isAdmin) return;
             const prev = state[currentItem.id] || { done: false, rating: "", review: "" };
             state[currentItem.id] = { ...prev, done: true };
             saveState();
