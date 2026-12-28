@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>a7yr // save</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+    :root {
+      --bg: #000000;
+      --rail: #0d0d10;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f4f4f6;
+      --muted: #8a8a98;
+      --pill-active-bg: #f2f2f5;
+      --pill-active-text: #050507;
+      --accent: #66fcf1;
+      --ok: #50fa7b;
+      --err: #ff5b5b;
+    }
+
+    body.soft-dark {
+      --bg: #07080c;
+      --rail: #0f1117;
+      --surface: #171a23;
+    }
+
+    body.reduce-motion * { transition: none !important; animation: none !important; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Slim Left Rail */
+    .rail {
+      width: 72px;
+      min-width: 72px;
+      background: var(--rail);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 30;
+    }
+    .rail-top, .rail-bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .rail-brand {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -1px;
+      padding: 8px 0 12px;
+      user-select: none;
+    }
+    .rail-btn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .rail-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .rail-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+    .rail-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* SAVE VIEW */
+    #saveView {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 18px 22px;
+    }
+
+    .services-wrap { position: relative; }
+    .services-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .services-pill:hover { border-color: rgba(102, 252, 241, 0.45); }
+    .services-pop {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+      z-index: 20;
+    }
+    .services-pop.open { display: flex; }
+    .svc-tag {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .save-center {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: auto 0;
+    }
+
+    .logo-mark {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: -2px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .logo-mark span { color: var(--accent); }
+
+    .url-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #09090c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 11px 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .url-row:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(102, 252, 241, 0.12);
+    }
+    .url-row svg { width: 17px; height: 17px; stroke: var(--muted); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .url-row input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .go-btn {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border: none;
+      border-radius: 9px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+    }
+    .go-btn.show { display: inline-flex; align-items: center; gap: 5px; }
+    .go-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .mode-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+
+    .paste-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .paste-btn:hover { border-color: rgba(102, 252, 241, 0.4); }
+
+    .status-line {
+      width: 100%;
+      font-size: 0.8rem;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: none;
+      line-height: 1.45;
+    }
+    .status-line.show { display: block; }
+    .status-line.info { color: var(--accent); border-color: rgba(102, 252, 241, 0.35); }
+    .status-line.ok { color: var(--ok); border-color: rgba(80, 250, 123, 0.35); }
+    .status-line.err { color: var(--err); border-color: rgba(255, 91, 91, 0.35); }
+    .dl-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .dl-chip {
+      background: var(--accent);
+      color: #050507;
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .footer-note { font-size: 0.72rem; color: var(--muted); text-align: center; }
+    .footer-note a { color: var(--muted); text-decoration: underline; }
+
+    /* SETTINGS VIEW */
+    #settingsView {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      padding: 28px 26px 60px;
+      gap: 36px;
+    }
+    #settingsView.active { display: flex; }
+
+    .set-nav {
+      width: 210px;
+      min-width: 185px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .set-ver { font-size: 0.7rem; color: var(--muted); margin-bottom: 2px; }
+    .set-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 14px; }
+    .set-tab {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.14s ease;
+    }
+    .set-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .set-tab.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+
+    .set-panel {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 8px;
+    }
+    .set-section { display: none; flex-direction: column; gap: 22px; }
+    .set-section.active { display: flex; }
+
+    .set-group { display: flex; flex-direction: column; gap: 8px; }
+    .set-label { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .set-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.5; max-width: 560px; }
+
+    .opt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .opt-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover { color: var(--text); }
+    .opt-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); }
+
+    .toggle-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      max-width: 540px;
+    }
+    .toggle-card span { font-size: 0.8rem; font-weight: 700; }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2c2c34;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.18s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(18px); background: #050507; }
+
+    .preview-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.78rem;
+      color: var(--text);
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preview-box small { color: var(--muted); font-size: 0.68rem; }
+
+    .api-input {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .api-input:focus { border-color: var(--accent); }
+
+    @media (max-width: 720px) {
+      #settingsView { flex-direction: column; padding: 20px 16px 50px; gap: 20px; }
+      .set-nav { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .set-ver, .set-title { width: 100%; }
+      .set-tab { width: auto; padding: 8px 12px; }
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Slim Left Rail -->
+  <aside class="rail">
+    <div class="rail-top">
+      <a href="https://a7yr.shit.vc/" class="rail-brand" title="a7yr home">a7</a>
+      <button class="rail-btn active" id="navSave" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span>save</span>
+      </button>
+    </div>
+
+    <div class="rail-bottom">
+      <button class="rail-btn" id="navSettings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>settings</span>
+      </button>
+      <a class="rail-btn" href="https://a7yr.shit.vc/" title="Back to home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1z"/></svg>
+        <span>home</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+
+    <!-- SAVE VIEW -->
+    <section id="saveView">
+      <div class="services-wrap">
+        <button class="services-pill" id="svcBtn" type="button">+ supported services</button>
+        <div class="services-pop" id="svcPop">
+          <span class="svc-tag">youtube</span>
+          <span class="svc-tag">instagram</span>
+          <span class="svc-tag">facebook</span>
+        </div>
+      </div>
+
+      <div class="save-center">
+        <div class="logo-mark">a7yr<span>.</span>save</div>
+
+        <div class="url-row">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          <input type="url" id="urlInput" placeholder="paste the link here" autocomplete="off" />
+          <button class="go-btn" id="goBtn" type="button">↓ save</button>
+        </div>
+
+        <div class="mode-bar">
+          <div class="seg-group" id="modeGroup">
+            <button class="seg-btn active" data-mode="auto" type="button">auto</button>
+            <button class="seg-btn" data-mode="audio" type="button">audio</button>
+            <button class="seg-btn" data-mode="mute" type="button">mute</button>
+          </div>
+          <button class="paste-btn" id="pasteBtn" type="button">paste</button>
+        </div>
+
+        <div class="status-line" id="statusLine"></div>
+      </div>
+
+      <div class="footer-note">
+        powered by cobalt api · <a href="https://a7yr.shit.vc/">a7yr.shit.vc</a>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="settingsView">
+      <nav class="set-nav">
+        <div class="set-ver">a7yr.save · v1</div>
+        <div class="set-title">settings</div>
+        <button class="set-tab active" data-tab="video" type="button">video</button>
+        <button class="set-tab" data-tab="audio" type="button">audio</button>
+        <button class="set-tab" data-tab="metadata" type="button">metadata</button>
+        <button class="set-tab" data-tab="instances" type="button">instances</button>
+        <button class="set-tab" data-tab="appearance" type="button">appearance</button>
+      </nav>
+
+      <div class="set-panel">
+        <!-- VIDEO -->
+        <div class="set-section active" id="tab-video">
+          <div class="set-group">
+            <div class="set-label">video quality</div>
+            <div class="opt-bar" data-key="videoQuality">
+              <button class="opt-btn" data-val="max" type="button">max</button>
+              <button class="opt-btn active" data-val="1080" type="button">1080p</button>
+              <button class="opt-btn" data-val="720" type="button">720p</button>
+              <button class="opt-btn" data-val="480" type="button">480p</button>
+              <button class="opt-btn" data-val="360" type="button">360p</button>
+            </div>
+            <div class="set-desc">if preferred quality isn't available, the next best one is picked automatically.</div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">preferred youtube video codec</div>
+            <div class="opt-bar" data-key="youtubeVideoCodec">
+              <button class="opt-btn active" data-val="h264" type="button">h264 + aac</button>
+              <button class="opt-btn" data-val="av1" type="button">av1 + opus</button>
+              <button class="opt-btn" data-val="vp9" type="button">vp9 + opus</button>
+            </div>
+            <div class="set-desc">h264 gives best compatibility (up to 1080p). av1 and vp9 support higher resolutions.</div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">youtube file container</div>
+            <div class="opt-bar" data-key="youtubeContainer">
+              <button class="opt-btn active" data-val="auto" type="button">auto</button>
+              <button class="opt-btn" data-val="mp4" type="button">mp4</button>
+              <button class="opt-btn" data-val="webm" type="button">webm</button>
+              <button class="opt-btn" data-val="mkv" type="button">mkv</button>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">high efficiency video codec</div>
+            <div class="toggle-card">
+              <span>allow h265 for videos</span>
+              <label class="switch"><input type="checkbox" id="togH265" /><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- AUDIO -->
+        <div class="set-section" id="tab-audio">
+          <div class="set-group">
+            <div class="set-label">audio format</div>
+            <div class="opt-bar" data-key="audioFormat">
+              <button class="opt-btn" data-val="best" type="button">best</button>
+              <button class="opt-btn active" data-val="mp3" type="button">mp3</button>
+              <button class="opt-btn" data-val="ogg" type="button">ogg</button>
+              <button class="opt-btn" data-val="wav" type="button">wav</button>
+              <button class="opt-btn" data-val="opus" type="button">opus</button>
+            </div>
+            <div class="set-desc">mp3 works everywhere; "best" keeps the original source audio format when possible.</div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">audio bitrate</div>
+            <div class="opt-bar" data-key="audioBitrate">
+              <button class="opt-btn" data-val="320" type="button">320kb/s</button>
+              <button class="opt-btn" data-val="256" type="button">256kb/s</button>
+              <button class="opt-btn active" data-val="128" type="button">128kb/s</button>
+              <button class="opt-btn" data-val="96" type="button">96kb/s</button>
+              <button class="opt-btn" data-val="64" type="button">64kb/s</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- METADATA -->
+        <div class="set-section" id="tab-metadata">
+          <div class="set-group">
+            <div class="set-label">filename style</div>
+            <div class="opt-bar" data-key="filenameStyle">
+              <button class="opt-btn" data-val="classic" type="button">classic</button>
+              <button class="opt-btn active" data-val="basic" type="button">basic</button>
+              <button class="opt-btn" data-val="pretty" type="button">pretty</button>
+              <button class="opt-btn" data-val="nerdy" type="button">nerdy</button>
+            </div>
+            <div class="preview-box" id="fnamePreview">
+              <span>Video Title (1080p, h264).mp4</span>
+              <small>filename preview</small>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">file metadata</div>
+            <div class="toggle-card">
+              <span>disable file metadata</span>
+              <label class="switch"><input type="checkbox" id="togNoMeta" /><span class="slider"></span></label>
+            </div>
+            <div class="set-desc">when enabled, title, artist, and other info will not be embedded into the file.</div>
+          </div>
+        </div>
+
+        <!-- INSTANCES -->
+        <div class="set-section" id="tab-instances">
+          <div class="set-group">
+            <div class="set-label">cobalt api instance</div>
+            <input type="url" class="api-input" id="apiInput" value="https://api.cobalt.tools" />
+            <div class="set-desc">stored locally in your browser. swap this if a public instance rate-limits or blocks CORS.</div>
+          </div>
+        </div>
+
+        <!-- APPEARANCE -->
+        <div class="set-section" id="tab-appearance">
+          <div class="set-group">
+            <div class="set-label">theme</div>
+            <div class="opt-bar" data-key="theme">
+              <button class="opt-btn active" data-val="amoled" type="button">amoled</button>
+              <button class="opt-btn" data-val="soft" type="button">soft dark</button>
+            </div>
+          </div>
+
+          <div class="set-group">
+            <div class="set-label">visual</div>
+            <div class="toggle-card">
+              <span>reduce motion</span>
+              <label class="switch"><input type="checkbox" id="togMotion" /><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      const STORE = "a7yr_save_prefs_v1";
+      const defaults = {
+        mode: "auto",
+        videoQuality: "1080",
+        youtubeVideoCodec: "h264",
+        youtubeContainer: "auto",
+        allowH265: false,
+        audioFormat: "mp3",
+        audioBitrate: "128",
+        filenameStyle: "basic",
+        disableMetadata: false,
+        apiUrl: "https://api.cobalt.tools",
+        theme: "amoled",
+        reduceMotion: false
+      };
+
+      let prefs = { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || "{}") };
+      const savePrefs = () => localStorage.setItem(STORE, JSON.stringify(prefs));
+
+      // View switching
+      const saveView = document.getElementById("saveView");
+      const settingsView = document.getElementById("settingsView");
+      const navSave = document.getElementById("navSave");
+      const navSettings = document.getElementById("navSettings");
+
+      function showView(name) {
+        const isSave = name === "save";
+        saveView.classList.toggle("hidden", !isSave);
+        settingsView.classList.toggle("active", !isSave);
+        navSave.classList.toggle("active", isSave);
+        navSettings.classList.toggle("active", !isSave);
+      }
+      navSave.addEventListener("click", () => showView("save"));
+      navSettings.addEventListener("click", () => showView("settings"));
+
+      // Supported services popover
+      const svcBtn = document.getElementById("svcBtn");
+      const svcPop = document.getElementById("svcPop");
+      svcBtn.addEventListener("click", e => { e.stopPropagation(); svcPop.classList.toggle("open"); });
+      document.addEventListener("click", () => svcPop.classList.remove("open"));
+
+      // Settings tabs
+      document.querySelectorAll(".set-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".set-tab").forEach(t => t.classList.toggle("active", t === tab));
+          document.querySelectorAll(".set-section").forEach(s => s.classList.toggle("active", s.id === `tab-${tab.dataset.tab}`));
+        });
+      });
+
+      // Filename preview map
+      const previews = {
+        classic: "youtube_dQw4w9WgXcQ_1920x1080_h264.mp4",
+        basic: "Video Title (1080p, h264).mp4",
+        pretty: "Video Title - Author (1080p, h264).mp4",
+        nerdy: "Video Title - Author (1080p, h264, youtube, dQw4w9WgXcQ).mp4"
+      };
+      const fnamePreview = document.getElementById("fnamePreview").querySelector("span");
+
+      function applyVisualPrefs() {
+        document.body.classList.toggle("soft-dark", prefs.theme === "soft");
+        document.body.classList.toggle("reduce-motion", !!prefs.reduceMotion);
+        fnamePreview.textContent = previews[prefs.filenameStyle] || previews.basic;
+      }
+
+      // Bind mode buttons
+      document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === prefs.mode);
+        btn.addEventListener("click", () => {
+          prefs.mode = btn.dataset.mode;
+          document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+          savePrefs();
+        });
+      });
+
+      // Bind option bars
+      document.querySelectorAll(".opt-bar").forEach(bar => {
+        const key = bar.dataset.key;
+        bar.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.val === String(prefs[key]));
+          btn.addEventListener("click", () => {
+            prefs[key] = btn.dataset.val;
+            bar.querySelectorAll(".opt-btn").forEach(b => b.classList.toggle("active", b === btn));
+            savePrefs();
+            applyVisualPrefs();
+          });
+        });
+      });
+
+      // Bind toggles & API URL
+      const bindToggle = (id, key) => {
+        const el = document.getElementById(id);
+        el.checked = !!prefs[key];
+        el.addEventListener("change", () => { prefs[key] = el.checked; savePrefs(); applyVisualPrefs(); });
+      };
+      bindToggle("togH265", "allowH265");
+      bindToggle("togNoMeta", "disableMetadata");
+      bindToggle("togMotion", "reduceMotion");
+
+      const apiInput = document.getElementById("apiInput");
+      apiInput.value = prefs.apiUrl;
+      apiInput.addEventListener("change", () => {
+        prefs.apiUrl = (apiInput.value.trim() || defaults.apiUrl).replace(/\/+$/, "");
+        savePrefs();
+      });
+
+      applyVisualPrefs();
+
+      // URL input + Paste + Run
+      const urlInput = document.getElementById("urlInput");
+      const goBtn = document.getElementById("goBtn");
+      const pasteBtn = document.getElementById("pasteBtn");
+      const statusLine = document.getElementById("statusLine");
+
+      const toggleGo = () => goBtn.classList.toggle("show", urlInput.value.trim().length > 4);
+      urlInput.addEventListener("input", toggleGo);
+      urlInput.addEventListener("keydown", e => { if (e.key === "Enter") runDownload(); });
+
+      pasteBtn.addEventListener("click", async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) { urlInput.value = text.trim(); toggleGo(); }
+        } catch {
+          urlInput.focus();
+        }
+      });
+
+      function setStatus(type, html) {
+        statusLine.className = `status-line show ${type}`;
+        statusLine.innerHTML = html;
+      }
+
+      async function runDownload() {
+        const url = urlInput.value.trim();
+        if (!/^https?:\/\//i.test(url)) {
+          setStatus("err", "paste a valid http(s) link first.");
+          return;
+        }
+
+        const base = (prefs.apiUrl || defaults.apiUrl).replace(/\/+$/, "");
+        goBtn.disabled = true;
+        goBtn.textContent = "...";
+        setStatus("info", "contacting api...");
+
+        const body = {
+          url,
+          downloadMode: prefs.mode,
+          videoQuality: prefs.videoQuality,
+          youtubeVideoCodec: prefs.youtubeVideoCodec,
+          youtubeContainer: prefs.youtubeContainer,
+          allowH265: prefs.allowH265,
+          audioFormat: prefs.audioFormat,
+          audioBitrate: prefs.audioBitrate,
+          filenameStyle: prefs.filenameStyle,
+          disableMetadata: prefs.disableMetadata
+        };
+
+        try {
+          const res = await fetch(`${base}/`, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json();
+
+          if (data.status === "error") {
+            setStatus("err", `error: ${data.error?.code || "could not process link."}`);
+          } else if (data.url) {
+            setStatus("ok", `ready to save.<div class="dl-links"><a class="dl-chip" href="${data.url}" target="_blank" rel="noopener">↓ download file</a></div>`);
+          } else if (data.status === "picker" && Array.isArray(data.picker)) {
+            const links = data.picker.map((item, i) => `<a class="dl-chip" href="${item.url}" target="_blank" rel="noopener">↓ item ${i + 1}</a>`).join("");
+            setStatus("ok", `multiple items found:<div class="dl-links">${links}</div>`);
+          } else {
+            setStatus("err", "unexpected response. try another instance in settings → instances.");
+          }
+        } catch {
+          setStatus("err", "network / cors error. public instances sometimes block browser origins — swap url in settings → instances.");
+        } finally {
+          goBtn.disabled = false;
+          goBtn.textContent = "↓ save";
+        }
+      }
+
+      goBtn.addEventListener("click", runDownload);
+    })();
+  </script>
+</body>
+</html>
