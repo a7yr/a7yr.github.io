@@ -975,6 +975,19 @@
           season: item.season || 1,
           episode: item.episode || 1
         };
+
+        // Immediately save to Continue Watching on play
+        const cw = loadJSON(CW_KEY, {});
+        const k = cwKey(activeItem);
+        cw[k] = {
+          ...activeItem,
+          currentTime: cw[k]?.currentTime || 1,
+          duration: cw[k]?.duration || 0,
+          updatedAt: Date.now()
+        };
+        saveJSON(CW_KEY, cw);
+        pushCloud();
+
         const ep = activeItem.media_type === "tv" ? ` • S${activeItem.season}E${activeItem.episode}` : "";
         document.getElementById("playerTitle").textContent = `${activeItem.title}${ep}`;
         document.getElementById("playerFrame").src = buildEmbedUrl(activeItem);
@@ -991,18 +1004,21 @@
       }
       document.getElementById("closePlayerBtn").addEventListener("click", closePlayer);
 
-      // Listen for VidLink MEDIA_DATA progress sync
+      // Listen for VidLink MEDIA_DATA progress sync (nested + flat shapes)
       window.addEventListener("message", e => {
         if (!e.data || !activeItem) return;
-        if (e.origin === "https://vidlink.pro" && e.data.type === "MEDIA_DATA") {
-          const prog = e.data.data?.progress;
-          if (prog && prog.watched > 0) {
+        if (e.origin.includes("vidlink.pro") && e.data.type === "MEDIA_DATA") {
+          const d = e.data.data;
+          const prog = d?.progress || d?.[activeItem.id]?.progress || d?.[String(activeItem.id)]?.progress;
+          const watched = Number(prog?.watched ?? d?.watched ?? 0);
+          const duration = Number(prog?.duration ?? d?.duration ?? 0);
+          if (watched > 0) {
             const cw = loadJSON(CW_KEY, {});
             const k = cwKey(activeItem);
             cw[k] = {
               ...activeItem,
-              currentTime: prog.watched,
-              duration: prog.duration || 0,
+              currentTime: watched,
+              duration: duration,
               updatedAt: Date.now()
             };
             saveJSON(CW_KEY, cw);
