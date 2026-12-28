@@ -44,6 +44,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 4px 2px;
+      flex-wrap: wrap;
     }
     .brand {
       font-weight: 900;
@@ -52,15 +53,25 @@
       color: var(--accent);
       text-decoration: none;
     }
-    .back {
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
       color: var(--text);
       text-decoration: none;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 99px;
       background: var(--surface);
       border: 1px solid var(--border);
+    }
+    .pill.admin-on {
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-color: transparent;
     }
 
     /* OG Progress + Stats Strip */
@@ -359,6 +370,15 @@
     }
     .icon-btn:hover { border-color: rgba(102, 252, 241, 0.5); color: var(--accent); }
 
+    /* Locked viewer state */
+    body:not(.is-admin) .chk,
+    body:not(.is-admin) .icon-btn,
+    body:not(.is-admin) .up-next-btn,
+    body:not(.is-admin) .up-next-select {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     /* Full-width wrapped review note underneath */
     .movie-review {
       margin-left: 34px;
@@ -441,7 +461,10 @@
   <div class="wrap">
     <header class="topbar">
       <a class="brand" href="https://a7yr.shit.vc/">a7yr // marvel</a>
-      <a class="back" href="https://a7yr.shit.vc/">← back</a>
+      <div class="top-actions">
+        <a class="pill" id="authBadge" href="/login.html">viewer (locked)</a>
+        <a class="pill" href="https://a7yr.shit.vc/">← back</a>
+      </div>
     </header>
 
     <section class="progress-card">
@@ -500,203 +523,158 @@
     </div>
   </div>
 
+  <script type="module">
+    import "./auth.js";
+  </script>
   <script>
     (() => {
       const STORE = "a7yr_marvel_v3";
       const OLD_STORE = "a7yr_marvel_v2";
       const WATCHING_KEY = "a7yr_marvel_watching";
 
+      let isAdmin = false;
+
       const SECTIONS = [
-        {
-          id: "phase1",
-          title: "SECTION 1 — MCU PHASE 1",
-          open: false,
-          items: [
-            { id: 1, title: "Iron Man (2008)" },
-            { id: 2, title: "The Incredible Hulk (2008)" },
-            { id: 3, title: "Iron Man 2 (2010)" },
-            { id: 4, title: "Thor (2011)" },
-            { id: 5, title: "Captain America: The First Avenger (2011)" },
-            { id: 6, title: "The Avengers (2012)" }
-          ]
-        },
-        {
-          id: "phase2",
-          title: "SECTION 2 — MCU PHASE 2",
-          open: true,
-          items: [
-            { id: 7, title: "Iron Man 3 (2013)" },
-            { id: 8, title: "Thor: The Dark World (2013)" },
-            { id: 9, title: "Captain America: The Winter Soldier (2014)" },
-            { id: 10, title: "Guardians of the Galaxy (2014)" },
-            { id: 11, title: "Avengers: Age of Ultron (2015)" },
-            { id: 12, title: "Ant-Man (2015)" }
-          ]
-        },
-        {
-          id: "phase3",
-          title: "SECTION 3 — MCU PHASE 3",
-          open: false,
-          items: [
-            { id: 13, title: "Captain America: Civil War (2016)" },
-            { id: 14, title: "Doctor Strange (2016)" },
-            { id: 15, title: "Guardians of the Galaxy Vol. 2 (2017)" },
-            { id: 16, title: "Spider-Man: Homecoming (2017)" },
-            { id: 17, title: "Thor: Ragnarok (2017)" },
-            { id: 18, title: "Black Panther (2018)" },
-            { id: 19, title: "Avengers: Infinity War (2018)" },
-            { id: 20, title: "Ant-Man and the Wasp (2018)" },
-            { id: 21, title: "Captain Marvel (2019)" },
-            { id: 22, title: "Avengers: Endgame (2019)" }
-          ]
-        },
-        {
-          id: "phase4",
-          title: "SECTION 4 — MCU PHASE 4",
-          open: false,
-          items: [
-            { id: 23, title: "Spider-Man: Far From Home (2019)" },
-            { id: 24, title: "WandaVision (2021)" },
-            { id: 25, title: "The Falcon and the Winter Soldier (2021)" },
-            { id: 26, title: "Loki — Season 1 (2021)" },
-            { id: 27, title: "Black Widow (2021)" },
-            { id: 28, title: "What If...? — Season 1 (2021)" },
-            { id: 29, title: "Shang-Chi and the Legend of the Ten Rings (2021)" },
-            { id: 30, title: "Eternals (2021)" },
-            { id: 31, title: "Hawkeye (2021)" },
-            { id: 32, title: "Spider-Man: No Way Home (2021)" },
-            { id: 33, title: "Moon Knight (2022)" },
-            { id: 34, title: "Doctor Strange in the Multiverse of Madness (2022)" },
-            { id: 35, title: "Ms. Marvel (2022)" },
-            { id: 36, title: "Thor: Love and Thunder (2022)" },
-            { id: 37, title: "I Am Groot — Season 1 (2022)" },
-            { id: 38, title: "She-Hulk: Attorney at Law (2022)" },
-            { id: 39, title: "Werewolf by Night (2022)" },
-            { id: 40, title: "Black Panther: Wakanda Forever (2022)" },
-            { id: 41, title: "The Guardians of the Galaxy Holiday Special (2022)" }
-          ]
-        },
-        {
-          id: "phase5",
-          title: "SECTION 5 — MCU PHASE 5",
-          open: false,
-          items: [
-            { id: 42, title: "Ant-Man and the Wasp: Quantumania (2023)" },
-            { id: 43, title: "Guardians of the Galaxy Vol. 3 (2023)" },
-            { id: 44, title: "Secret Invasion (2023)" },
-            { id: 45, title: "I Am Groot — Season 2 (2023)" },
-            { id: 46, title: "Loki — Season 2 (2023)" },
-            { id: 47, title: "The Marvels (2023)" },
-            { id: 48, title: "What If...? — Season 2 (2023)" },
-            { id: 49, title: "Echo (2024)" },
-            { id: 50, title: "Deadpool & Wolverine (2024)" },
-            { id: 51, title: "Agatha All Along (2024)" },
-            { id: 52, title: "What If...? — Season 3 (2024)" },
-            { id: 53, title: "Your Friendly Neighborhood Spider-Man (2025)" },
-            { id: 54, title: "Captain America: Brave New World (2025)" },
-            { id: 55, title: "Daredevil: Born Again (2025)" },
-            { id: 56, title: "Thunderbolts* (2025)" }
-          ]
-        },
-        {
-          id: "phase6",
-          title: "SECTION 6 — MCU PHASE 6 & TV TIE-INS",
-          open: false,
-          items: [
-            { id: 57, title: "Ironheart (2025)" },
-            { id: 58, title: "The Fantastic Four: First Steps (2025)" },
-            { id: 59, title: "Eyes of Wakanda (2025)" },
-            { id: 60, title: "Marvel Zombies (2025)" },
-            { id: 61, title: "Wonder Man (2025)" },
-            { id: 62, title: "Avengers: Doomsday (2026)" },
-            { id: 63, title: "Spider-Man: Brand New Day (2026)" },
-            { id: 64, title: "Avengers: Secret Wars (2027)" },
-            { id: 65, title: "Agents of S.H.I.E.L.D. — S1 (2013)" },
-            { id: 66, title: "Agents of S.H.I.E.L.D. — S2 (2014)" },
-            { id: 67, title: "Agents of S.H.I.E.L.D. — S3 (2015)" },
-            { id: 68, title: "Agents of S.H.I.E.L.D. — S4 (2016)" },
-            { id: 69, title: "Agents of S.H.I.E.L.D. — S5 (2017)" },
-            { id: 70, title: "Agents of S.H.I.E.L.D. — S6 (2019)" },
-            { id: 71, title: "Agents of S.H.I.E.L.D. — S7 (2020)" },
-            { id: 72, title: "Agent Carter — S1 (2015)" },
-            { id: 73, title: "Agent Carter — S2 (2016)" }
-          ]
-        },
-        {
-          id: "defenders",
-          title: "SECTION 7 — NETFLIX DEFENDERS SAGA",
-          open: false,
-          items: [
-            { id: 74, title: "Daredevil — S1 (2015)" },
-            { id: 75, title: "Jessica Jones — S1 (2015)" },
-            { id: 76, title: "Daredevil — S2 (2016)" },
-            { id: 77, title: "Luke Cage — S1 (2016)" },
-            { id: 78, title: "Iron Fist — S1 (2017)" },
-            { id: 79, title: "The Defenders (2017)" },
-            { id: 80, title: "The Punisher — S1 (2017)" },
-            { id: 81, title: "Jessica Jones — S2 (2018)" },
-            { id: 82, title: "Luke Cage — S2 (2018)" },
-            { id: 83, title: "Iron Fist — S2 (2018)" },
-            { id: 84, title: "Daredevil — S3 (2018)" },
-            { id: 85, title: "The Punisher — S2 (2019)" },
-            { id: 86, title: "Jessica Jones — S3 (2019)" }
-          ]
-        },
-        {
-          id: "spidey_legacy",
-          title: "SECTION 8 — LEGACY SPIDER-MAN & SONY",
-          open: false,
-          items: [
-            { id: 87, title: "Spider-Man (2002)" },
-            { id: 88, title: "Spider-Man 2 (2004)" },
-            { id: 89, title: "Spider-Man 3 (2007)" },
-            { id: 90, title: "The Amazing Spider-Man (2012)" },
-            { id: 91, title: "The Amazing Spider-Man 2 (2014)" },
-            { id: 92, title: "Venom (2018)" },
-            { id: 93, title: "Spider-Man: Into the Spider-Verse (2018)" },
-            { id: 94, title: "Venom: Let There Be Carnage (2021)" },
-            { id: 95, title: "Morbius (2022)" },
-            { id: 96, title: "Spider-Man: Across the Spider-Verse (2023)" },
-            { id: 97, title: "Madame Web (2024)" },
-            { id: 98, title: "Venom: The Last Dance (2024)" },
-            { id: 99, title: "Kraven the Hunter (2024)" }
-          ]
-        },
-        {
-          id: "xmen_legacy",
-          title: "SECTION 9 — FOX X-MEN, DEADPOOL & F4",
-          open: false,
-          items: [
-            { id: 100, title: "X-Men (2000)" },
-            { id: 101, title: "X2: X-Men United (2003)" },
-            { id: 102, title: "X-Men: The Last Stand (2006)" },
-            { id: 103, title: "X-Men Origins: Wolverine (2009)" },
-            { id: 104, title: "X-Men: First Class (2011)" },
-            { id: 105, title: "The Wolverine (2013)" },
-            { id: 106, title: "X-Men: Days of Future Past (2014)" },
-            { id: 107, title: "Deadpool (2016)" },
-            { id: 108, title: "X-Men: Apocalypse (2016)" },
-            { id: 109, title: "Logan (2017)" },
-            { id: 110, title: "Deadpool 2 (2018)" },
-            { id: 111, title: "Dark Phoenix (2019)" },
-            { id: 112, title: "The New Mutants (2020)" },
-            { id: 113, title: "Fantastic Four (2005)" },
-            { id: 114, title: "Fantastic Four: Rise of the Silver Surfer (2007)" },
-            { id: 115, title: "Fantastic Four (2015)" }
-          ]
-        },
-        {
-          id: "bonus",
-          title: "SECTION 10 — BONUS MARVEL CLASSICS",
-          open: false,
-          items: [
-            { id: 116, title: "Blade (1998)" },
-            { id: 117, title: "Blade II (2002)" },
-            { id: 118, title: "Daredevil (2003)" },
-            { id: 119, title: "Elektra (2005)" },
-            { id: 120, title: "Ghost Rider (2007)" }
-          ]
-        }
+        { id: "phase1", title: "SECTION 1 — MCU PHASE 1", open: false, items: [
+          { id: 1, title: "Iron Man (2008)" },
+          { id: 2, title: "The Incredible Hulk (2008)" },
+          { id: 3, title: "Iron Man 2 (2010)" },
+          { id: 4, title: "Thor (2011)" },
+          { id: 5, title: "Captain America: The First Avenger (2011)" },
+          { id: 6, title: "The Avengers (2012)" }
+        ]},
+        { id: "phase2", title: "SECTION 2 — MCU PHASE 2", open: true, items: [
+          { id: 7, title: "Iron Man 3 (2013)" },
+          { id: 8, title: "Thor: The Dark World (2013)" },
+          { id: 9, title: "Captain America: The Winter Soldier (2014)" },
+          { id: 10, title: "Guardians of the Galaxy (2014)" },
+          { id: 11, title: "Avengers: Age of Ultron (2015)" },
+          { id: 12, title: "Ant-Man (2015)" }
+        ]},
+        { id: "phase3", title: "SECTION 3 — MCU PHASE 3", open: false, items: [
+          { id: 13, title: "Captain America: Civil War (2016)" },
+          { id: 14, title: "Doctor Strange (2016)" },
+          { id: 15, title: "Guardians of the Galaxy Vol. 2 (2017)" },
+          { id: 16, title: "Spider-Man: Homecoming (2017)" },
+          { id: 17, title: "Thor: Ragnarok (2017)" },
+          { id: 18, title: "Black Panther (2018)" },
+          { id: 19, title: "Avengers: Infinity War (2018)" },
+          { id: 20, title: "Ant-Man and the Wasp (2018)" },
+          { id: 21, title: "Captain Marvel (2019)" },
+          { id: 22, title: "Avengers: Endgame (2019)" }
+        ]},
+        { id: "phase4", title: "SECTION 4 — MCU PHASE 4", open: false, items: [
+          { id: 23, title: "Spider-Man: Far From Home (2019)" },
+          { id: 24, title: "WandaVision (2021)" },
+          { id: 25, title: "The Falcon and the Winter Soldier (2021)" },
+          { id: 26, title: "Loki — Season 1 (2021)" },
+          { id: 27, title: "Black Widow (2021)" },
+          { id: 28, title: "What If...? — Season 1 (2021)" },
+          { id: 29, title: "Shang-Chi and the Legend of the Ten Rings (2021)" },
+          { id: 30, title: "Eternals (2021)" },
+          { id: 31, title: "Hawkeye (2021)" },
+          { id: 32, title: "Spider-Man: No Way Home (2021)" },
+          { id: 33, title: "Moon Knight (2022)" },
+          { id: 34, title: "Doctor Strange in the Multiverse of Madness (2022)" },
+          { id: 35, title: "Ms. Marvel (2022)" },
+          { id: 36, title: "Thor: Love and Thunder (2022)" },
+          { id: 37, title: "I Am Groot — Season 1 (2022)" },
+          { id: 38, title: "She-Hulk: Attorney at Law (2022)" },
+          { id: 39, title: "Werewolf by Night (2022)" },
+          { id: 40, title: "Black Panther: Wakanda Forever (2022)" },
+          { id: 41, title: "The Guardians of the Galaxy Holiday Special (2022)" }
+        ]},
+        { id: "phase5", title: "SECTION 5 — MCU PHASE 5", open: false, items: [
+          { id: 42, title: "Ant-Man and the Wasp: Quantumania (2023)" },
+          { id: 43, title: "Guardians of the Galaxy Vol. 3 (2023)" },
+          { id: 44, title: "Secret Invasion (2023)" },
+          { id: 45, title: "I Am Groot — Season 2 (2023)" },
+          { id: 46, title: "Loki — Season 2 (2023)" },
+          { id: 47, title: "The Marvels (2023)" },
+          { id: 48, title: "What If...? — Season 2 (2023)" },
+          { id: 49, title: "Echo (2024)" },
+          { id: 50, title: "Deadpool & Wolverine (2024)" },
+          { id: 51, title: "Agatha All Along (2024)" },
+          { id: 52, title: "What If...? — Season 3 (2024)" },
+          { id: 53, title: "Your Friendly Neighborhood Spider-Man (2025)" },
+          { id: 54, title: "Captain America: Brave New World (2025)" },
+          { id: 55, title: "Daredevil: Born Again (2025)" },
+          { id: 56, title: "Thunderbolts* (2025)" }
+        ]},
+        { id: "phase6", title: "SECTION 6 — MCU PHASE 6 & TV TIE-INS", open: false, items: [
+          { id: 57, title: "Ironheart (2025)" },
+          { id: 58, title: "The Fantastic Four: First Steps (2025)" },
+          { id: 59, title: "Eyes of Wakanda (2025)" },
+          { id: 60, title: "Marvel Zombies (2025)" },
+          { id: 61, title: "Wonder Man (2025)" },
+          { id: 62, title: "Avengers: Doomsday (2026)" },
+          { id: 63, title: "Spider-Man: Brand New Day (2026)" },
+          { id: 64, title: "Avengers: Secret Wars (2027)" },
+          { id: 65, title: "Agents of S.H.I.E.L.D. — S1 (2013)" },
+          { id: 66, title: "Agents of S.H.I.E.L.D. — S2 (2014)" },
+          { id: 67, title: "Agents of S.H.I.E.L.D. — S3 (2015)" },
+          { id: 68, title: "Agents of S.H.I.E.L.D. — S4 (2016)" },
+          { id: 69, title: "Agents of S.H.I.E.L.D. — S5 (2017)" },
+          { id: 70, title: "Agents of S.H.I.E.L.D. — S6 (2019)" },
+          { id: 71, title: "Agents of S.H.I.E.L.D. — S7 (2020)" },
+          { id: 72, title: "Agent Carter — S1 (2015)" },
+          { id: 73, title: "Agent Carter — S2 (2016)" }
+        ]},
+        { id: "defenders", title: "SECTION 7 — NETFLIX DEFENDERS SAGA", open: false, items: [
+          { id: 74, title: "Daredevil — S1 (2015)" },
+          { id: 75, title: "Jessica Jones — S1 (2015)" },
+          { id: 76, title: "Daredevil — S2 (2016)" },
+          { id: 77, title: "Luke Cage — S1 (2016)" },
+          { id: 78, title: "Iron Fist — S1 (2017)" },
+          { id: 79, title: "The Defenders (2017)" },
+          { id: 80, title: "The Punisher — S1 (2017)" },
+          { id: 81, title: "Jessica Jones — S2 (2018)" },
+          { id: 82, title: "Luke Cage — S2 (2018)" },
+          { id: 83, title: "Iron Fist — S2 (2018)" },
+          { id: 84, title: "Daredevil — S3 (2018)" },
+          { id: 85, title: "The Punisher — S2 (2019)" },
+          { id: 86, title: "Jessica Jones — S3 (2019)" }
+        ]},
+        { id: "spidey_legacy", title: "SECTION 8 — LEGACY SPIDER-MAN & SONY", open: false, items: [
+          { id: 87, title: "Spider-Man (2002)" },
+          { id: 88, title: "Spider-Man 2 (2004)" },
+          { id: 89, title: "Spider-Man 3 (2007)" },
+          { id: 90, title: "The Amazing Spider-Man (2012)" },
+          { id: 91, title: "The Amazing Spider-Man 2 (2014)" },
+          { id: 92, title: "Venom (2018)" },
+          { id: 93, title: "Spider-Man: Into the Spider-Verse (2018)" },
+          { id: 94, title: "Venom: Let There Be Carnage (2021)" },
+          { id: 95, title: "Morbius (2022)" },
+          { id: 96, title: "Spider-Man: Across the Spider-Verse (2023)" },
+          { id: 97, title: "Madame Web (2024)" },
+          { id: 98, title: "Venom: The Last Dance (2024)" },
+          { id: 99, title: "Kraven the Hunter (2024)" }
+        ]},
+        { id: "xmen_legacy", title: "SECTION 9 — FOX X-MEN, DEADPOOL & F4", open: false, items: [
+          { id: 100, title: "X-Men (2000)" },
+          { id: 101, title: "X2: X-Men United (2003)" },
+          { id: 102, title: "X-Men: The Last Stand (2006)" },
+          { id: 103, title: "X-Men Origins: Wolverine (2009)" },
+          { id: 104, title: "X-Men: First Class (2011)" },
+          { id: 105, title: "The Wolverine (2013)" },
+          { id: 106, title: "X-Men: Days of Future Past (2014)" },
+          { id: 107, title: "Deadpool (2016)" },
+          { id: 108, title: "X-Men: Apocalypse (2016)" },
+          { id: 109, title: "Logan (2017)" },
+          { id: 110, title: "Deadpool 2 (2018)" },
+          { id: 111, title: "Dark Phoenix (2019)" },
+          { id: 112, title: "The New Mutants (2020)" },
+          { id: 113, title: "Fantastic Four (2005)" },
+          { id: 114, title: "Fantastic Four: Rise of the Silver Surfer (2007)" },
+          { id: 115, title: "Fantastic Four (2015)" }
+        ]},
+        { id: "bonus", title: "SECTION 10 — BONUS MARVEL CLASSICS", open: false, items: [
+          { id: 116, title: "Blade (1998)" },
+          { id: 117, title: "Blade II (2002)" },
+          { id: 118, title: "Daredevil (2003)" },
+          { id: 119, title: "Elektra (2005)" },
+          { id: 120, title: "Ghost Rider (2007)" }
+        ]}
       ];
 
       const SEED_STATE = {
@@ -717,8 +695,13 @@
       const prevSaved = JSON.parse(localStorage.getItem(OLD_STORE) || "{}");
       const currentSaved = JSON.parse(localStorage.getItem(STORE) || "{}");
       const state = Object.assign({}, SEED_STATE, prevSaved, currentSaved);
-      const saveState = () => localStorage.setItem(STORE, JSON.stringify(state));
+      const saveState = () => {
+        if (!isAdmin) return false;
+        localStorage.setItem(STORE, JSON.stringify(state));
+        return true;
+      };
 
+      const authBadge = document.getElementById("authBadge");
       const sectionsEl = document.getElementById("sections");
       const overallText = document.getElementById("overallText");
       const overallPctTop = document.getElementById("overallPctTop");
@@ -739,7 +722,27 @@
       const reviewInput = document.getElementById("reviewInput");
       let editingId = null;
 
+      function requireAdmin() {
+        if (isAdmin) return true;
+        window.location.href = "/login.html";
+        return false;
+      }
+
+      function syncAuthUI() {
+        document.body.classList.toggle("is-admin", isAdmin);
+        authBadge.textContent = isAdmin ? "admin ✓" : "viewer (locked)";
+        authBadge.classList.toggle("admin-on", isAdmin);
+        upNextSelect.disabled = !isAdmin;
+      }
+
+      window.addEventListener("admin-auth-change", (e) => {
+        isAdmin = Boolean(e.detail?.isAdmin);
+        syncAuthUI();
+        render();
+      });
+
       function openEditor(item) {
+        if (!requireAdmin()) return;
         editingId = item.id;
         const entry = state[item.id] || { done: false, rating: "", review: "" };
         modalTitle.textContent = item.title;
@@ -753,7 +756,7 @@
       modalBg.addEventListener("click", e => { if (e.target === modalBg) modalBg.classList.remove("open"); });
 
       document.getElementById("saveBtn").addEventListener("click", () => {
-        if (editingId == null) return;
+        if (!requireAdmin() || editingId == null) return;
         const prev = state[editingId] || { done: false, rating: "", review: "" };
         state[editingId] = {
           done: prev.done,
@@ -812,8 +815,10 @@
             const chk = document.createElement("button");
             chk.className = "chk" + (entry.done ? " done" : "");
             chk.type = "button";
+            chk.disabled = !isAdmin;
             chk.textContent = entry.done ? "✓" : "";
             chk.addEventListener("click", () => {
+              if (!requireAdmin()) return;
               state[item.id] = { ...entry, done: !entry.done };
               saveState();
               render();
@@ -837,7 +842,8 @@
             const editBtn = document.createElement("button");
             editBtn.className = "icon-btn";
             editBtn.type = "button";
-            editBtn.title = "Rate & Review";
+            editBtn.disabled = !isAdmin;
+            editBtn.title = isAdmin ? "Rate & Review" : "Admin sign-in required";
             editBtn.textContent = "★";
             editBtn.addEventListener("click", () => openEditor(item));
 
@@ -883,8 +889,10 @@
           if (currentItem && item.id === currentItem.id) opt.selected = true;
           upNextSelect.appendChild(opt);
         });
+        upNextSelect.disabled = !isAdmin;
 
         upNextSelect.onchange = () => {
+          if (!requireAdmin()) return;
           localStorage.setItem(WATCHING_KEY, String(Number(upNextSelect.value)));
           render();
         };
@@ -895,8 +903,10 @@
           upNextTitle.textContent = currentItem.title;
           upNextSub.textContent = `#${currentItem.id} • ${currentItem.secTitle}${nextAfter ? ` • next: #${nextAfter.id}` : ""}`;
           upNextDoneBtn.style.display = "";
+          upNextDoneBtn.disabled = !isAdmin;
           upNextDoneBtn.textContent = state[currentItem.id]?.done ? "watched ✓" : "mark watched";
           upNextDoneBtn.onclick = () => {
+            if (!requireAdmin()) return;
             const prev = state[currentItem.id] || { done: false, rating: "", review: "" };
             state[currentItem.id] = { ...prev, done: true };
             saveState();
@@ -911,6 +921,7 @@
         }
       }
 
+      syncAuthUI();
       render();
     })();
   </script>
