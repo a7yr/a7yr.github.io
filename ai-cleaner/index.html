@@ -57,6 +57,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       text-decoration: none;
+      transition: border-color 0.2s ease;
     }
     .pill-link:hover { border-color: rgba(102, 252, 241, 0.45); }
 
@@ -118,23 +119,31 @@
     .start-btn:hover { background: var(--btn-blue-hover); transform: translateY(-1px); }
     .drop-hint { font-size: 0.88rem; color: #d6d6e4; font-weight: 600; }
 
-    /* Preview stage */
+    /* Preview stage with zoom scroll */
     .stage {
       position: relative;
-      display: inline-flex;
+      width: 100%;
+      display: flex;
       align-items: center;
       justify-content: center;
-      max-width: 100%;
     }
-    .stage canvas {
+    .canvas-scroll {
       max-width: 100%;
       max-height: 64vh;
-      display: block;
+      overflow: auto;
       border-radius: 10px;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .stage canvas {
+      display: block;
       cursor: crosshair;
       touch-action: none;
+      transition: width 0.12s ease, height 0.12s ease;
     }
+
     .close-stage {
       position: absolute;
       top: 14px;
@@ -142,12 +151,55 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: rgba(10, 10, 15, 0.78);
+      background: rgba(10, 10, 15, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       font-size: 1rem;
       cursor: pointer;
-      z-index: 10;
+      z-index: 12;
+    }
+
+    /* Floating Zoom Controls Pill */
+    .zoom-pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(16, 16, 24, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      padding: 4px;
+      z-index: 12;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .zoom-btn {
+      background: transparent;
+      border: none;
+      color: #f4f4f8;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .zoom-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .zoom-pct {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 42px;
+      text-align: center;
+      cursor: pointer;
+      padding: 0 4px;
     }
 
     /* Floating Before / After Toggle Pill */
@@ -157,7 +209,7 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      background: rgba(20, 20, 28, 0.84);
+      background: rgba(20, 20, 28, 0.86);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -165,7 +217,7 @@
       padding: 4px;
       gap: 2px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-      z-index: 10;
+      z-index: 12;
     }
     .ba-btn {
       background: transparent;
@@ -247,6 +299,17 @@
     .slider-grp span { color: var(--accent); }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
+    .tip-box {
+      font-size: 0.76rem;
+      color: #cfd0df;
+      line-height: 1.5;
+      background: rgba(102, 252, 241, 0.06);
+      border: 1px solid rgba(102, 252, 241, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .tip-box strong { color: var(--accent); }
+
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
       font-size: 0.72rem;
@@ -284,8 +347,8 @@
 <body>
   <div class="wrap">
     <header class="topbar">
-      <a href="/" class="brand">a7yr // AI Cleaner</a>
-      <a href="/stream/" class="pill-link">a7yrStream</a>
+      <a href="https://a7yr.shit.vc/" class="brand">a7yr // AI Cleaner</a>
+      <a href="https://a7yr.shit.vc/" class="pill-link">← Back to Home</a>
     </header>
 
     <div class="hero-head">
@@ -300,10 +363,18 @@
         <input type="file" id="fileInput" accept="image/*" class="hidden" />
       </div>
 
+      <div class="zoom-pill hidden" id="zoomPill">
+        <button class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+        <span class="zoom-pct" id="zoomPct" title="Click to reset zoom">100%</span>
+        <button class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
+      </div>
+
       <button class="close-stage hidden" id="closeStageBtn" title="Close image">✕</button>
 
       <div class="stage hidden" id="stage">
-        <canvas id="mainCanvas"></canvas>
+        <div class="canvas-scroll" id="canvasScroll">
+          <canvas id="mainCanvas"></canvas>
+        </div>
         <div class="ba-toggle">
           <button class="ba-btn" id="btnBefore">Before</button>
           <button class="ba-btn active" id="btnAfter">After</button>
@@ -341,9 +412,9 @@
           <input type="range" id="cornerPad" min="0" max="6" step="0.5" value="1.5" />
         </label>
       </div>
-      <p style="font-size:0.74rem; color:var(--muted); line-height:1.45;">
-        Drag a box anywhere on the preview to manually clone-clean another spot. EXIF/XMP/C2PA metadata is stripped on export.
-      </p>
+      <div class="tip-box">
+        <strong>Tip:</strong> Still see a piece of the sparkle when zoomed in? Slightly increase <strong>Sparkle Box Size</strong> or adjust <strong>Corner Margin</strong> until it lines up cleanly. You can also drag a box directly over any remaining spot in the <strong>After</strong> view to clone-clean it manually. All EXIF/XMP/C2PA metadata is stripped on export.
+      </div>
     </div>
   </div>
 
@@ -354,7 +425,10 @@
       const dropzone = document.getElementById("dropzone");
       const fileInput = document.getElementById("fileInput");
       const stage = document.getElementById("stage");
+      const canvasScroll = document.getElementById("canvasScroll");
       const closeStageBtn = document.getElementById("closeStageBtn");
+      const zoomPill = document.getElementById("zoomPill");
+      const zoomPct = document.getElementById("zoomPct");
       const actionBar = document.getElementById("actionBar");
       const detailsCard = document.getElementById("detailsCard");
       const canvas = document.getElementById("mainCanvas");
@@ -374,6 +448,9 @@
       let afterData = null;
       let viewMode = "after";
       let origName = "cleaned";
+      let baseDisplayW = 0;
+      let baseDisplayH = 0;
+      let zoom = 1;
       let dragging = false;
       let dragStart = null;
       let dragEnd = null;
@@ -385,6 +462,33 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
       }
+
+      function computeBaseSize() {
+        if (!origImg) return;
+        const maxW = Math.min(820, document.getElementById("checkerCard").clientWidth - 52);
+        const maxH = Math.round(window.innerHeight * 0.62);
+        const scale = Math.min(1, maxW / origImg.naturalWidth, maxH / origImg.naturalHeight);
+        baseDisplayW = Math.max(120, Math.round(origImg.naturalWidth * scale));
+        baseDisplayH = Math.max(120, Math.round(origImg.naturalHeight * scale));
+      }
+
+      function applyZoom(newZoom) {
+        zoom = Math.max(0.5, Math.min(4, Math.round(newZoom * 100) / 100));
+        if (!baseDisplayW) computeBaseSize();
+        canvas.style.width = `${Math.round(baseDisplayW * zoom)}px`;
+        canvas.style.height = `${Math.round(baseDisplayH * zoom)}px`;
+        zoomPct.textContent = `${Math.round(zoom * 100)}%`;
+      }
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => applyZoom(zoom + 0.5));
+      document.getElementById("zoomOutBtn").addEventListener("click", () => applyZoom(zoom - 0.5));
+      zoomPct.addEventListener("click", () => applyZoom(1));
+
+      window.addEventListener("resize", () => {
+        if (!origImg) return;
+        computeBaseSize();
+        applyZoom(zoom);
+      });
 
       const AI_MARKERS = [
         { key: "c2pa", label: "C2PA" },
@@ -424,7 +528,7 @@
         }
       }
 
-      // Real texture patch cloning with feathered alpha edge (no flat blurry squares)
+      // Real texture patch cloning with feathered alpha edge
       function clonePatch(rx, ry, rw, rh) {
         const x = Math.max(0, Math.floor(rx));
         const y = Math.max(0, Math.floor(ry));
@@ -492,8 +596,11 @@
           dropzone.classList.add("hidden");
           stage.classList.remove("hidden");
           closeStageBtn.classList.remove("hidden");
+          zoomPill.classList.remove("hidden");
           actionBar.classList.remove("hidden");
           detailsCard.classList.remove("hidden");
+          computeBaseSize();
+          applyZoom(1);
           runAutoClean();
           URL.revokeObjectURL(url);
         };
@@ -501,10 +608,11 @@
       }
 
       function resetToDropzone() {
-        origImg = null; beforeData = null; afterData = null;
+        origImg = null; beforeData = null; afterData = null; zoom = 1;
         dropzone.classList.remove("hidden");
         stage.classList.add("hidden");
         closeStageBtn.classList.add("hidden");
+        zoomPill.classList.add("hidden");
         actionBar.classList.add("hidden");
         detailsCard.classList.add("hidden");
         fileInput.value = "";
