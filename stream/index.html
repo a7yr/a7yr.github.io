@@ -316,7 +316,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .poster-sub { font-size: 0.68rem; color: var(--muted); }
+    .poster-sub { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Top 10 Ranked Cards */
     .rank-card {
@@ -646,6 +646,14 @@
       background: rgba(10, 10, 14, 0.95);
       border-bottom: 1px solid var(--border);
       gap: 10px;
+      flex-wrap: wrap;
+    }
+    .player-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
     }
     .player-title {
       font-size: 0.9rem;
@@ -653,6 +661,16 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .player-saved-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(102, 252, 241, 0.35);
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
     }
     #playerFrame { flex: 1; width: 100%; border: none; background: #000; }
 
@@ -728,6 +746,7 @@
           <button class="btn-white" id="detPlayBtn">▶ Play</button>
           <button class="btn-glass" id="detListBtn">+ My List</button>
         </div>
+        <button class="icon-pill hidden" id="detRestartBtn" style="align-self:flex-start;">↺ Restart from 0:00</button>
       </div>
     </div>
   </div>
@@ -735,8 +754,12 @@
   <!-- Fullscreen Player -->
   <div id="playerOverlay">
     <div class="player-bar">
-      <div class="player-title" id="playerTitle">Now Playing</div>
+      <div class="player-title-wrap">
+        <div class="player-title" id="playerTitle">Now Playing</div>
+        <span class="player-saved-pill hidden" id="playerSavedPill"></span>
+      </div>
       <div style="display:flex; align-items:center; gap:8px;">
+        <button class="icon-pill hidden" id="jumpSavedBtn" title="Retry jumping to saved timestamp">↻ Jump</button>
         <select id="serverSelect" class="chip-select" style="padding:6px 12px; font-size:0.76rem;">
           <option value="vidlink">Server 1 (VidLink)</option>
           <option value="vidsrc_cc">Server 2 (VidSrc.cc)</option>
@@ -771,6 +794,7 @@
       const loadJSON = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch { return fb; } };
       const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
+      // Force VidLink if old stale vidsrc_cc pref is saved
       const rawPrefs = loadJSON(PREF_KEY, {});
       const prefs = {
         server: rawPrefs.server === "vidsrc_cc" ? "vidlink" : (rawPrefs.server || "vidlink"),
@@ -780,7 +804,7 @@
       const savePrefs = () => saveJSON(PREF_KEY, prefs);
       savePrefs();
 
-      let currentUser = loadJSON(USER_KEY, null); // { name, pinHash }
+      let currentUser = loadJSON(USER_KEY, null);
       let currentTab = "home";
       let heroItems = [];
       let heroIdx = 0;
@@ -797,12 +821,36 @@
       const appMain = document.getElementById("appMain");
       const accountBtn = document.getElementById("accountBtn");
       const serverSelect = document.getElementById("serverSelect");
+      const playerSavedPill = document.getElementById("playerSavedPill");
+      const jumpSavedBtn = document.getElementById("jumpSavedBtn");
+
+      const cwKey = it => it.media_type === "tv" ? `tv:${it.id}:${it.season || 1}:${it.episode || 1}` : `movie:${it.id}`;
+      const fmtTime = sec => {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        return h > 0
+          ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`
+          : `${m}:${String(r).padStart(2, "0")}`;
+      };
 
       serverSelect.value = prefs.server;
       serverSelect.addEventListener("change", () => {
         prefs.server = serverSelect.value;
         savePrefs();
         if (activeItem) document.getElementById("playerFrame").src = buildEmbedUrl(activeItem);
+      });
+
+      jumpSavedBtn.addEventListener("click", () => {
+        if (!activeItem) return;
+        const saved = loadJSON(CW_KEY, {})[cwKey(activeItem)];
+        const url = new URL(buildEmbedUrl(activeItem));
+        if (saved?.currentTime > 5 && prefs.server === "vidlink") {
+          url.searchParams.set("startAt", String(Math.floor(saved.currentTime)));
+        }
+        url.searchParams.set("_jmp", String(Date.now()));
+        document.getElementById("playerFrame").src = url.toString();
       });
 
       // === PROFILE SYNC (FIREBASE RTDB) ===
@@ -915,7 +963,6 @@
         return res.json();
       }
 
-      const cwKey = it => it.media_type === "tv" ? `tv:${it.id}:${it.season || 1}:${it.episode || 1}` : `movie:${it.id}`;
       const isInList = (id, type) => loadJSON(LIST_KEY, []).some(x => x.id === id && x.media_type === type);
 
       function toggleList(item) {
@@ -936,7 +983,7 @@
       }
 
       // === PLAYER (VIDLINK DEFAULT + RESUME STARTAT) ===
-      function buildEmbedUrl(item) {
+      function buildEmbedUrl(item, forceRestart = false) {
         const isTv = item.media_type === "tv";
         const s = item.season || 1;
         const e = item.episode || 1;
@@ -962,9 +1009,11 @@
           player: prefs.playerSkin || "default"
         });
 
-        const saved = loadJSON(CW_KEY, {})[cwKey(item)];
-        if (saved && saved.currentTime > 5) {
-          p.set("startAt", String(Math.floor(saved.currentTime)));
+        if (!forceRestart) {
+          const saved = loadJSON(CW_KEY, {})[cwKey(item)];
+          if (saved && saved.currentTime > 5) {
+            p.set("startAt", String(Math.floor(saved.currentTime)));
+          }
         }
 
         return isTv
@@ -972,7 +1021,18 @@
           : `https://vidlink.pro/movie/${item.id}?${p.toString()}`;
       }
 
-      function openPlayer(item) {
+      function updatePlayerSavedUI(sec) {
+        if (sec > 5) {
+          playerSavedPill.textContent = `Saved ${fmtTime(sec)}`;
+          playerSavedPill.classList.remove("hidden");
+          jumpSavedBtn.classList.remove("hidden");
+        } else {
+          playerSavedPill.classList.add("hidden");
+          jumpSavedBtn.classList.add("hidden");
+        }
+      }
+
+      function openPlayer(item, forceRestart = false) {
         activeItem = {
           id: item.id,
           media_type: item.media_type || (item.name ? "tv" : "movie"),
@@ -986,18 +1046,21 @@
 
         const cw = loadJSON(CW_KEY, {});
         const k = cwKey(activeItem);
+        const startTime = forceRestart ? 1 : (cw[k]?.currentTime || 1);
         cw[k] = {
           ...activeItem,
-          currentTime: cw[k]?.currentTime || 1,
+          currentTime: startTime,
           duration: cw[k]?.duration || 0,
           updatedAt: Date.now()
         };
         saveJSON(CW_KEY, cw);
         pushCloud();
 
+        updatePlayerSavedUI(forceRestart ? 0 : startTime);
+
         const ep = activeItem.media_type === "tv" ? ` • S${activeItem.season}E${activeItem.episode}` : "";
         document.getElementById("playerTitle").textContent = `${activeItem.title}${ep}`;
-        document.getElementById("playerFrame").src = buildEmbedUrl(activeItem);
+        document.getElementById("playerFrame").src = buildEmbedUrl(activeItem, forceRestart);
         document.getElementById("playerOverlay").classList.add("open");
         document.body.style.overflow = "hidden";
       }
@@ -1046,6 +1109,7 @@
               updatedAt: Date.now()
             };
             saveJSON(CW_KEY, cw);
+            updatePlayerSavedUI(watched);
             pushCloud();
           }
         }
@@ -1076,15 +1140,37 @@
         const epBox = document.getElementById("detEpControls");
         const sSel = document.getElementById("detSeasonSelect");
         const eSel = document.getElementById("detEpisodeSelect");
+        const playBtn = document.getElementById("detPlayBtn");
+        const restartBtn = document.getElementById("detRestartBtn");
         epBox.classList.toggle("hidden", media_type !== "tv");
 
-        document.getElementById("detPlayBtn").onclick = () => {
+        const syncPlayLabel = (s, e) => {
+          const saved = loadJSON(CW_KEY, {})[cwKey({ ...detailItem, season: s, episode: e })];
+          if (saved && saved.currentTime > 5) {
+            playBtn.textContent = `▶ Resume ${fmtTime(saved.currentTime)}`;
+            restartBtn.classList.remove("hidden");
+          } else {
+            playBtn.textContent = "▶ Play";
+            restartBtn.classList.add("hidden");
+          }
+        };
+        syncPlayLabel(detailItem.season, detailItem.episode);
+
+        playBtn.onclick = () => {
           detailModal.classList.remove("open");
           openPlayer({
             ...detailItem,
             season: media_type === "tv" ? Number(sSel.value || 1) : 1,
             episode: media_type === "tv" ? Number(eSel.value || 1) : 1
-          });
+          }, false);
+        };
+        restartBtn.onclick = () => {
+          detailModal.classList.remove("open");
+          openPlayer({
+            ...detailItem,
+            season: media_type === "tv" ? Number(sSel.value || 1) : 1,
+            episode: media_type === "tv" ? Number(eSel.value || 1) : 1
+          }, true);
         };
 
         detailModal.classList.add("open");
@@ -1103,7 +1189,8 @@
             };
             fillEps(sSel.value);
             eSel.value = String(detailItem.episode || 1);
-            sSel.onchange = () => fillEps(sSel.value);
+            sSel.onchange = () => { fillEps(sSel.value); syncPlayLabel(Number(sSel.value), Number(eSel.value)); };
+            eSel.onchange = () => syncPlayLabel(Number(sSel.value), Number(eSel.value));
           }
         } catch {}
       }
@@ -1228,7 +1315,9 @@
               <div class="row-head"><h2>Continue Watching</h2><span>${cwList.length} saved</span></div>
               <div class="poster-row">${cwList.map(it => {
                 const pct = it.duration > 0 ? Math.min(100, Math.round((it.currentTime / it.duration) * 100)) : 5;
-                return posterCardHTML(it, it.media_type, { pct, sub: it.media_type === "tv" ? `S${it.season}E${it.episode}` : "Movie" });
+                const epLbl = it.media_type === "tv" ? `S${it.season}E${it.episode}` : "Movie";
+                const sub = it.currentTime > 5 ? `${epLbl} • Resume ${fmtTime(it.currentTime)}` : epLbl;
+                return posterCardHTML(it, it.media_type, { pct, sub });
               }).join("")}</div>
             </section>` : "";
 
