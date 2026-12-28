@@ -125,6 +125,74 @@
       margin-top: 4px;
     }
 
+    /* Currently Watching / Up Next Card */
+    .up-next {
+      background: linear-gradient(135deg, rgba(102, 252, 241, 0.12), rgba(14, 14, 19, 0.95));
+      border: 1px solid rgba(102, 252, 241, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .up-next-left {
+      min-width: 0;
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .up-next-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .up-next-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .up-next-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .up-next-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .up-next-select {
+      max-width: 190px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .up-next-select:focus { border-color: var(--accent); }
+    .up-next-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Sections list with breathing room */
     #sections {
       display: flex;
@@ -398,6 +466,18 @@
       </div>
     </section>
 
+    <section class="up-next" id="upNextCard">
+      <div class="up-next-left">
+        <div class="up-next-label">CURRENTLY WATCHING</div>
+        <div class="up-next-title" id="upNextTitle">—</div>
+        <div class="up-next-sub" id="upNextSub">—</div>
+      </div>
+      <div class="up-next-actions">
+        <select class="up-next-select" id="upNextSelect" aria-label="Choose movie you are watching"></select>
+        <button class="up-next-btn" id="upNextDoneBtn" type="button">mark watched</button>
+      </div>
+    </section>
+
     <div id="sections"></div>
   </div>
 
@@ -424,6 +504,7 @@
     (() => {
       const STORE = "a7yr_marvel_v3";
       const OLD_STORE = "a7yr_marvel_v2";
+      const WATCHING_KEY = "a7yr_marvel_watching";
 
       const SECTIONS = [
         {
@@ -646,6 +727,12 @@
       const leftVal = document.getElementById("leftVal");
       const pctVal = document.getElementById("pctVal");
 
+      const upNextCard = document.getElementById("upNextCard");
+      const upNextTitle = document.getElementById("upNextTitle");
+      const upNextSub = document.getElementById("upNextSub");
+      const upNextSelect = document.getElementById("upNextSelect");
+      const upNextDoneBtn = document.getElementById("upNextDoneBtn");
+
       const modalBg = document.getElementById("modalBg");
       const modalTitle = document.getElementById("modalTitle");
       const ratingInput = document.getElementById("ratingInput");
@@ -781,6 +868,47 @@
         watchedVal.textContent = doneTotal;
         leftVal.textContent = left;
         pctVal.textContent = `${pct}%`;
+
+        // Currently Watching / Up Next selector
+        const flat = SECTIONS.flatMap(sec => sec.items.map(item => ({ ...item, secId: sec.id, secTitle: sec.title })));
+        const savedCurrentId = Number(localStorage.getItem(WATCHING_KEY) || 0);
+        const fallbackNext = flat.find(i => !state[i.id]?.done) || flat[0];
+        const currentItem = flat.find(i => i.id === savedCurrentId) || fallbackNext;
+
+        upNextSelect.innerHTML = "";
+        flat.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = `#${item.id} ${item.title}${state[item.id]?.done ? " ✓" : ""}`;
+          if (currentItem && item.id === currentItem.id) opt.selected = true;
+          upNextSelect.appendChild(opt);
+        });
+
+        upNextSelect.onchange = () => {
+          localStorage.setItem(WATCHING_KEY, String(Number(upNextSelect.value)));
+          render();
+        };
+
+        upNextCard.style.display = "flex";
+        if (currentItem) {
+          const nextAfter = flat.find(i => i.id > currentItem.id && !state[i.id]?.done) || flat.find(i => !state[i.id]?.done);
+          upNextTitle.textContent = currentItem.title;
+          upNextSub.textContent = `#${currentItem.id} • ${currentItem.secTitle}${nextAfter ? ` • next: #${nextAfter.id}` : ""}`;
+          upNextDoneBtn.style.display = "";
+          upNextDoneBtn.textContent = state[currentItem.id]?.done ? "watched ✓" : "mark watched";
+          upNextDoneBtn.onclick = () => {
+            const prev = state[currentItem.id] || { done: false, rating: "", review: "" };
+            state[currentItem.id] = { ...prev, done: true };
+            saveState();
+            const after = flat.find(i => i.id > currentItem.id && !state[i.id]?.done) || flat.find(i => !state[i.id]?.done);
+            if (after) localStorage.setItem(WATCHING_KEY, String(after.id));
+            render();
+          };
+        } else {
+          upNextTitle.textContent = "All 120 watched!";
+          upNextSub.textContent = "List complete";
+          upNextDoneBtn.style.display = "none";
+        }
       }
 
       render();
