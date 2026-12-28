@@ -853,7 +853,7 @@
         document.getElementById("playerFrame").src = url.toString();
       });
 
-      // === PROFILE SYNC (FIREBASE RTDB) ===
+      // === PROFILE SYNC (TWO-WAY PATCH + MERGE) ===
       async function sha256(text) {
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
@@ -870,21 +870,49 @@
       }
       syncAccountUI();
 
+      function mergeLocalAndCloud(data) {
+        const localCW = loadJSON(CW_KEY, {});
+        const mergedCW = { ...(data?.cw || {}) };
+        let needsPush = false;
+
+        for (const [k, v] of Object.entries(localCW)) {
+          if (!mergedCW[k] || (v.updatedAt || 0) > (mergedCW[k].updatedAt || 0)) {
+            mergedCW[k] = v;
+            needsPush = true;
+          }
+        }
+        saveJSON(CW_KEY, mergedCW);
+
+        const localList = loadJSON(LIST_KEY, []);
+        const cloudList = Array.isArray(data?.list) ? data.list : [];
+        const seen = new Set(cloudList.map(x => `${x.media_type}:${x.id}`));
+        const extras = localList.filter(x => !seen.has(`${x.media_type}:${x.id}`));
+        if (extras.length > 0) needsPush = true;
+        saveJSON(LIST_KEY, [...cloudList, ...extras]);
+
+        return needsPush;
+      }
+
       async function pushCloud() {
         if (!currentUser) return;
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
+          const cw = loadJSON(CW_KEY, {});
+          const list = loadJSON(LIST_KEY, []);
+          const payload = {
+            pinHash: currentUser.pinHash,
+            updatedAt: Date.now()
+          };
+          if (Object.keys(cw).length > 0) payload.cw = cw;
+          if (list.length > 0) payload.list = list;
+
           try {
-            await fetch(`${FB_BASE}/${encodeURIComponent(currentUser.name)}.json`, {
-              method: "PUT",
+            const res = await fetch(`${FB_BASE}/${encodeURIComponent(currentUser.name)}.json`, {
+              method: "PATCH",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                pinHash: currentUser.pinHash,
-                cw: loadJSON(CW_KEY, {}),
-                list: loadJSON(LIST_KEY, []),
-                updatedAt: Date.now()
-              })
+              body: JSON.stringify(payload)
             });
+            if (!res.ok) return;
           } catch {}
         }, 600);
       }
@@ -893,11 +921,11 @@
         if (!currentUser) return;
         try {
           const res = await fetch(`${FB_BASE}/${encodeURIComponent(currentUser.name)}.json`);
+          if (!res.ok) return;
           const data = await res.json();
-          if (data && data.pinHash === currentUser.pinHash) {
-            if (data.cw) saveJSON(CW_KEY, data.cw);
-            if (data.list) saveJSON(LIST_KEY, data.list);
-          }
+          if (!data || data.pinHash !== currentUser.pinHash) return;
+          const needsPush = mergeLocalAndCloud(data);
+          if (needsPush) pushCloud();
         } catch {}
       }
 
@@ -925,8 +953,14 @@
         if (pin.length < 4) { authErr.textContent = "PIN must be at least 4 characters."; return; }
         authErr.textContent = "Syncing...";
         const pinHash = await sha256(`${name}:${pin}`);
+        const url = `${FB_BASE}/${encodeURIComponent(name)}.json`;
+
         try {
-          const res = await fetch(`${FB_BASE}/${encodeURIComponent(name)}.json`);
+          const res = await fetch(url);
+          if (!res.ok) {
+            authErr.textContent = `Firebase error (${res.status}). Check DB rules.`;
+            return;
+          }
           const existing = await res.json();
           if (existing && existing.pinHash && existing.pinHash !== pinHash) {
             authErr.textContent = "Wrong PIN for this username.";
@@ -934,21 +968,19 @@
           }
           currentUser = { name, pinHash };
           saveJSON(USER_KEY, currentUser);
+
           if (existing) {
-            if (existing.cw) saveJSON(CW_KEY, existing.cw);
-            if (existing.list) saveJSON(LIST_KEY, existing.list);
+            const needsPush = mergeLocalAndCloud(existing);
+            if (needsPush) await pushCloud();
           } else {
             await pushCloud();
           }
+
           syncAccountUI();
           authModal.classList.remove("open");
           renderTab(currentTab);
         } catch {
-          currentUser = { name, pinHash };
-          saveJSON(USER_KEY, currentUser);
-          syncAccountUI();
-          authModal.classList.remove("open");
-          renderTab(currentTab);
+          authErr.textContent = "Network error — couldn't reach Firebase sync.";
         }
       });
 
@@ -1091,7 +1123,7 @@
       }
       document.getElementById("closePlayerBtn").addEventListener("click", closePlayer);
 
-      // Listen for VidLink MEDIA_DATA progress sync (nested + flat shapes)
+      // Listen for VidLink MEDIA_DATA progress sync
       window.addEventListener("message", e => {
         if (!e.data || !activeItem) return;
         if (e.origin.includes("vidlink.pro") && e.data.type === "MEDIA_DATA") {
