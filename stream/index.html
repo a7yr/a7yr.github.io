@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#050507" />
   <title>a7yrStream // a7yr.shit.vc</title>
   <style>
@@ -33,52 +32,6 @@
         radial-gradient(circle at 18% 0%, rgba(102, 252, 241, 0.10) 0%, transparent 45%),
         radial-gradient(circle at 85% 22%, rgba(102, 252, 241, 0.06) 0%, transparent 42%);
       padding-bottom: 110px;
-    }
-
-    /* Lock Screen */
-    #streamLockScreen {
-      position: fixed;
-      inset: 0;
-      background: #050507;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .lock-card {
-      width: 100%;
-      max-width: 360px;
-      background: rgba(14, 14, 19, 0.96);
-      border: 1px solid rgba(102, 252, 241, 0.28);
-      border-radius: 20px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
-    }
-    .lock-card input {
-      width: 100%;
-      background: #08080b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.94rem;
-      outline: none;
-      margin: 14px 0 8px;
-      text-align: center;
-    }
-    .lock-card input:focus { border-color: var(--accent); }
-    .lock-btn {
-      width: 100%;
-      background: var(--accent);
-      color: #050507;
-      border: none;
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
     }
 
     /* Top Bar */
@@ -154,9 +107,7 @@
       background: #0d0d12;
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7);
     }
-    @media (min-width: 768px) {
-      .hero { height: 520px; }
-    }
+    @media (min-width: 768px) { .hero { height: 520px; } }
     .hero-bg {
       position: absolute;
       inset: 0;
@@ -227,9 +178,7 @@
       gap: 10px;
       margin-top: 2px;
     }
-    @media (min-width: 600px) {
-      .hero-btns { max-width: 380px; }
-    }
+    @media (min-width: 600px) { .hero-btns { max-width: 380px; } }
     .btn-white {
       background: #f5f5f7;
       color: #050507;
@@ -286,7 +235,7 @@
       flex-shrink: 0;
     }
 
-    /* Rows — fixed uniform poster size */
+    /* Rows — uniform poster size */
     .row-block { margin-bottom: 26px; }
     .row-head {
       display: flex;
@@ -387,9 +336,7 @@
       user-select: none;
     }
     .rank-card .poster-img-wrap { width: 126px; z-index: 2; }
-    @media (min-width: 768px) {
-      .rank-card .poster-img-wrap { width: 148px; }
-    }
+    @media (min-width: 768px) { .rank-card .poster-img-wrap { width: 148px; } }
 
     /* Grid Views */
     .grid-view {
@@ -422,11 +369,7 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .chip.active {
-      background: #f5f5f7;
-      color: #050507;
-      border-color: #f5f5f7;
-    }
+    .chip.active { background: #f5f5f7; color: #050507; border-color: #f5f5f7; }
     .chip-select {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
@@ -480,7 +423,7 @@
       cursor: pointer;
     }
 
-    /* Settings Page */
+    /* Settings */
     .settings-wrap {
       max-width: 680px;
       margin: 10px auto;
@@ -509,12 +452,7 @@
     .set-row:first-of-type { border-top: none; padding-top: 0; }
     .set-row strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
     .set-row small { color: var(--muted); font-size: 0.78rem; }
-    .toggle {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
+    .toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute;
@@ -537,6 +475,67 @@
     }
     .toggle input:checked + .slider { background: var(--accent); }
     .toggle input:checked + .slider::before { transform: translateX(20px); background: #050507; }
+
+    /* Auth / Login Modal */
+    #authModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(12px);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #authModal.open { display: flex; }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: rgba(14, 14, 19, 0.96);
+      border: 1px solid rgba(102, 252, 241, 0.28);
+      border-radius: 20px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .auth-card h2 { font-size: 1.28rem; font-weight: 900; text-align: center; }
+    .auth-card p { font-size: 0.82rem; color: var(--muted); text-align: center; margin-bottom: 4px; }
+    .auth-card input {
+      width: 100%;
+      background: #08080b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .auth-card input:focus { border-color: var(--accent); }
+    .auth-err { color: #ff6b6b; font-size: 0.78rem; text-align: center; min-height: 16px; }
+    .auth-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .auth-btn-main {
+      flex: 1;
+      background: var(--accent);
+      color: #050507;
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .auth-btn-sub {
+      flex: 1;
+      background: #1c1c24;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     /* Floating Bottom Pill Nav */
     .bottom-nav {
@@ -573,11 +572,7 @@
       transition: all 0.2s;
     }
     .nav-btn .lbl { display: none; }
-    .nav-btn.active {
-      background: #f5f5f7;
-      color: #050507;
-      padding: 10px 16px;
-    }
+    .nav-btn.active { background: #f5f5f7; color: #050507; padding: 10px 16px; }
     .nav-btn.active .lbl { display: inline; }
 
     /* Details Modal */
@@ -591,9 +586,7 @@
       align-items: flex-end;
       justify-content: center;
     }
-    @media (min-width: 700px) {
-      #detailModal { align-items: center; padding: 20px; }
-    }
+    @media (min-width: 700px) { #detailModal { align-items: center; padding: 20px; } }
     #detailModal.open { display: flex; }
     .detail-sheet {
       width: 100%;
@@ -606,12 +599,7 @@
       padding-bottom: 24px;
     }
     @media (min-width: 700px) { .detail-sheet { border-radius: 24px; } }
-    .detail-banner {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #181820;
-    }
+    .detail-banner { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #181820; }
     .detail-banner img { width: 100%; height: 100%; object-fit: cover; }
     .detail-close {
       position: absolute;
@@ -666,7 +654,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    #vidriftFrame { flex: 1; width: 100%; border: none; background: #000; }
+    #playerFrame { flex: 1; width: 100%; border: none; background: #000; }
 
     .site-footer {
       text-align: center;
@@ -685,24 +673,11 @@
 </head>
 <body>
 
-  <!-- Passkey Lock Screen -->
-  <div id="streamLockScreen">
-    <div class="lock-card">
-      <div style="font-size:2rem; margin-bottom:6px;">🔒</div>
-      <h2 style="font-size:1.3rem; font-weight:900; margin-bottom:6px;">a7yrStream Locked</h2>
-      <p style="font-size:0.84rem; color:#9393a2;">Enter the access key to unlock.</p>
-      <input id="gateInput" type="password" placeholder="Access key..." />
-      <div id="gateErr" style="color:#ff6b6b; font-size:0.78rem; min-height:18px; margin-bottom:8px;"></div>
-      <button id="gateBtn" class="lock-btn">Unlock</button>
-      <a href="/" style="display:inline-block; margin-top:14px; color:#9393a2; font-size:0.8rem; text-decoration:none;">← Back to a7yr.shit.vc</a>
-    </div>
-  </div>
-
   <!-- Top Bar -->
   <header class="topbar">
     <a href="/" class="brand"><span class="brand-logo">a7yrStream</span></a>
     <div class="topbar-actions">
-      <button class="icon-pill" id="tvModeBtn">📺 TV</button>
+      <button class="icon-pill" id="accountBtn">Sign in</button>
       <button class="icon-pill" id="settingsTopBtn" title="Settings">⚙</button>
     </div>
   </header>
@@ -718,6 +693,21 @@
     <button class="nav-btn" data-tab="list"><span>🔖</span><span class="lbl">My List</span></button>
     <button class="nav-btn" data-tab="search"><span>🔍</span><span class="lbl">Search</span></button>
   </nav>
+
+  <!-- Login / Profile Sync Modal -->
+  <div id="authModal">
+    <div class="auth-card">
+      <h2>Sync Your Profile</h2>
+      <p>Sign in with any username &amp; PIN to sync Continue Watching and My List across devices.</p>
+      <input id="authUser" type="text" placeholder="Username (e.g. a7yr)" autocomplete="username" />
+      <input id="authPin" type="password" placeholder="PIN (min 4 chars)" autocomplete="current-password" />
+      <div class="auth-err" id="authErr"></div>
+      <div class="auth-actions">
+        <button class="auth-btn-sub" id="authCancelBtn">Cancel</button>
+        <button class="auth-btn-main" id="authSubmitBtn">Sign in / Create</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Details Modal -->
   <div id="detailModal">
@@ -746,10 +736,17 @@
   <div id="playerOverlay">
     <div class="player-bar">
       <div class="player-title" id="playerTitle">Now Playing</div>
-      <button class="icon-pill" id="closePlayerBtn">✕ Close</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <select id="serverSelect" class="chip-select" style="padding:6px 12px; font-size:0.76rem;">
+          <option value="vidlink">Server 1 (VidLink)</option>
+          <option value="vidsrc_cc">Server 2 (VidSrc.cc)</option>
+          <option value="vidsrc_to">Server 3 (VidSrc.to)</option>
+        </select>
+        <button class="icon-pill" id="closePlayerBtn">✕ Close</button>
+      </div>
     </div>
     <iframe
-      id="vidriftFrame"
+      id="playerFrame"
       referrerpolicy="strict-origin-when-cross-origin"
       allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
       allowfullscreen>
@@ -758,52 +755,31 @@
 
   <script>
     (() => {
-      // === ACCESS GATE ===
-      const ACCESS_KEY = "a7yr2026";
-      const STORAGE_FLAG = "a7yr_stream_unlocked";
-      const gate = document.getElementById("streamLockScreen");
-      const gateInput = document.getElementById("gateInput");
-      const gateErr = document.getElementById("gateErr");
-
-      if (sessionStorage.getItem(STORAGE_FLAG) === "1") gate.style.display = "none";
-      else document.body.style.overflow = "hidden";
-
-      function tryUnlock() {
-        if (gateInput.value.trim() === ACCESS_KEY) {
-          sessionStorage.setItem(STORAGE_FLAG, "1");
-          gate.style.display = "none";
-          document.body.style.overflow = "";
-        } else {
-          gateErr.textContent = "Wrong key. Try again.";
-          gateInput.value = "";
-          gateInput.focus();
-        }
-      }
-      document.getElementById("gateBtn").addEventListener("click", tryUnlock);
-      gateInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
-
       // === CONFIG ===
       const TMDB_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI3NTQ2ZGY5YmMwOGZmYzZiNjBiYjEzOWQ2OWYxMzljMSIsIm5iZiI6MTc5ODQ1ODYwNS41MjEsInN1YiI6IjZiMzI0Y2VkM2FlNzUyMmI2NzdmMDE4YSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.qfxviOl7Nfbsc0mGnB8HLuOOhz2AfilsHQ-a8Y8P2zE";
       const TMDB_BASE = "https://api.themoviedb.org/3";
       const IMG_W500 = "https://image.tmdb.org/t/p/w500";
       const IMG_ORIG = "https://image.tmdb.org/t/p/w1280";
-      const EMBED_ORIGIN = "https://embed.vidrift.net";
+      const FB_BASE = "https://a7yrshitvc-default-rtdb.asia-southeast1.firebasedatabase.app/stream_users";
       const BRAND_COLOR = "66fcf1";
-      const CW_KEY = "a7yr_stream_cw_v2";
-      const LIST_KEY = "a7yr_stream_mylist_v1";
-      const PREF_KEY = "a7yr_stream_prefs_v1";
+
+      const CW_KEY = "a7yr_stream_cw_v3";
+      const LIST_KEY = "a7yr_stream_mylist_v2";
+      const PREF_KEY = "a7yr_stream_prefs_v2";
+      const USER_KEY = "a7yr_stream_user";
 
       const loadJSON = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch { return fb; } };
       const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
       const prefs = {
-        tvMode: false,
-        autoskip: true,
+        server: "vidlink",
+        playerSkin: "default",
         autoplayNext: true,
         ...loadJSON(PREF_KEY, {})
       };
       const savePrefs = () => saveJSON(PREF_KEY, prefs);
 
+      let currentUser = loadJSON(USER_KEY, null); // { name, pinHash }
       let currentTab = "home";
       let heroItems = [];
       let heroIdx = 0;
@@ -814,22 +790,122 @@
       let discoverType = "movie";
       let discoverGenre = "";
       let discoverYear = "";
+      let syncTimer = null;
 
       const appMain = document.getElementById("appMain");
-      const tvModeBtn = document.getElementById("tvModeBtn");
+      const accountBtn = document.getElementById("accountBtn");
+      const serverSelect = document.getElementById("serverSelect");
 
-      function syncTvBtn() {
-        tvModeBtn.classList.toggle("active", prefs.tvMode);
-        tvModeBtn.textContent = prefs.tvMode ? "📺 TV 1.5x" : "📺 TV";
-      }
-      syncTvBtn();
-      tvModeBtn.addEventListener("click", () => {
-        prefs.tvMode = !prefs.tvMode;
+      serverSelect.value = prefs.server;
+      serverSelect.addEventListener("change", () => {
+        prefs.server = serverSelect.value;
         savePrefs();
-        syncTvBtn();
+        if (activeItem) document.getElementById("playerFrame").src = buildEmbedUrl(activeItem);
       });
+
+      // === PROFILE SYNC (FIREBASE RTDB) ===
+      async function sha256(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
+      }
+
+      function syncAccountUI() {
+        if (currentUser) {
+          accountBtn.textContent = `👤 ${currentUser.name}`;
+          accountBtn.classList.add("active");
+        } else {
+          accountBtn.textContent = "Sign in";
+          accountBtn.classList.remove("active");
+        }
+      }
+      syncAccountUI();
+
+      async function pushCloud() {
+        if (!currentUser) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(async () => {
+          try {
+            await fetch(`${FB_BASE}/${encodeURIComponent(currentUser.name)}.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                pinHash: currentUser.pinHash,
+                cw: loadJSON(CW_KEY, {}),
+                list: loadJSON(LIST_KEY, []),
+                updatedAt: Date.now()
+              })
+            });
+          } catch {}
+        }, 600);
+      }
+
+      async function pullCloud() {
+        if (!currentUser) return;
+        try {
+          const res = await fetch(`${FB_BASE}/${encodeURIComponent(currentUser.name)}.json`);
+          const data = await res.json();
+          if (data && data.pinHash === currentUser.pinHash) {
+            if (data.cw) saveJSON(CW_KEY, data.cw);
+            if (data.list) saveJSON(LIST_KEY, data.list);
+          }
+        } catch {}
+      }
+
+      const authModal = document.getElementById("authModal");
+      const authUser = document.getElementById("authUser");
+      const authPin = document.getElementById("authPin");
+      const authErr = document.getElementById("authErr");
+
+      function openAuthModal() {
+        if (currentUser) { renderTab("settings"); return; }
+        authErr.textContent = "";
+        authUser.value = "";
+        authPin.value = "";
+        authModal.classList.add("open");
+        setTimeout(() => authUser.focus(), 50);
+      }
+      accountBtn.addEventListener("click", openAuthModal);
+      document.getElementById("authCancelBtn").addEventListener("click", () => authModal.classList.remove("open"));
+      authModal.addEventListener("click", e => { if (e.target === authModal) authModal.classList.remove("open"); });
+
+      document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+        const name = authUser.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        const pin = authPin.value.trim();
+        if (!name || name.length < 2) { authErr.textContent = "Enter a valid username (letters/numbers)."; return; }
+        if (pin.length < 4) { authErr.textContent = "PIN must be at least 4 characters."; return; }
+        authErr.textContent = "Syncing...";
+        const pinHash = await sha256(`${name}:${pin}`);
+        try {
+          const res = await fetch(`${FB_BASE}/${encodeURIComponent(name)}.json`);
+          const existing = await res.json();
+          if (existing && existing.pinHash && existing.pinHash !== pinHash) {
+            authErr.textContent = "Wrong PIN for this username.";
+            return;
+          }
+          currentUser = { name, pinHash };
+          saveJSON(USER_KEY, currentUser);
+          if (existing) {
+            if (existing.cw) saveJSON(CW_KEY, existing.cw);
+            if (existing.list) saveJSON(LIST_KEY, existing.list);
+          } else {
+            await pushCloud();
+          }
+          syncAccountUI();
+          authModal.classList.remove("open");
+          renderTab(currentTab);
+        } catch {
+          // Offline / local fallback
+          currentUser = { name, pinHash };
+          saveJSON(USER_KEY, currentUser);
+          syncAccountUI();
+          authModal.classList.remove("open");
+          renderTab(currentTab);
+        }
+      });
+
       document.getElementById("settingsTopBtn").addEventListener("click", () => renderTab("settings"));
 
+      // === TMDB API ===
       async function tmdb(path) {
         const res = await fetch(`${TMDB_BASE}${path}`, {
           headers: { Authorization: `Bearer ${TMDB_TOKEN}`, accept: "application/json" }
@@ -855,19 +931,38 @@
           release_date: item.release_date || item.first_air_date || ""
         });
         saveJSON(LIST_KEY, list);
+        pushCloud();
       }
 
-      // === PLAYER ===
+      // === PLAYER (VIDLINK DEFAULT) ===
       function buildEmbedUrl(item) {
-        const params = new URLSearchParams();
-        params.set("brandColor", BRAND_COLOR);
-        params.set("exit", "1");
-        if (prefs.autoskip) params.set("autoskip", "1");
-        if (prefs.tvMode) params.set("uiScale", "1.5");
-        const path = item.media_type === "tv"
-          ? `/embed/tv/${item.id}/${item.season || 1}/${item.episode || 1}`
-          : `/embed/movie/${item.id}`;
-        return `${EMBED_ORIGIN}${path}?${params.toString()}`;
+        const isTv = item.media_type === "tv";
+        const s = item.season || 1;
+        const e = item.episode || 1;
+
+        if (prefs.server === "vidsrc_cc") {
+          return isTv
+            ? `https://vidsrc.cc/v2/embed/tv/${item.id}/${s}/${e}`
+            : `https://vidsrc.cc/v2/embed/movie/${item.id}`;
+        }
+
+        if (prefs.server === "vidsrc_to") {
+          return isTv
+            ? `https://vidsrc.to/embed/tv/${item.id}/${s}/${e}`
+            : `https://vidsrc.to/embed/movie/${item.id}`;
+        }
+
+        const p = new URLSearchParams({
+          primaryColor: BRAND_COLOR,
+          secondaryColor: "111117",
+          iconColor: "ffffff",
+          autoplay: "true",
+          nextbutton: prefs.autoplayNext ? "true" : "false",
+          player: prefs.playerSkin || "default"
+        });
+        return isTv
+          ? `https://vidlink.pro/tv/${item.id}/${s}/${e}?${p.toString()}`
+          : `https://vidlink.pro/movie/${item.id}?${p.toString()}`;
       }
 
       function openPlayer(item) {
@@ -882,48 +977,36 @@
         };
         const ep = activeItem.media_type === "tv" ? ` • S${activeItem.season}E${activeItem.episode}` : "";
         document.getElementById("playerTitle").textContent = `${activeItem.title}${ep}`;
-        document.getElementById("vidriftFrame").src = buildEmbedUrl(activeItem);
+        document.getElementById("playerFrame").src = buildEmbedUrl(activeItem);
         document.getElementById("playerOverlay").classList.add("open");
         document.body.style.overflow = "hidden";
       }
 
       function closePlayer() {
         document.getElementById("playerOverlay").classList.remove("open");
-        document.getElementById("vidriftFrame").src = "about:blank";
+        document.getElementById("playerFrame").src = "about:blank";
         document.body.style.overflow = "";
         activeItem = null;
         if (currentTab === "home" || currentTab === "list") renderTab(currentTab);
       }
       document.getElementById("closePlayerBtn").addEventListener("click", closePlayer);
 
-      document.getElementById("vidriftFrame").addEventListener("load", () => {
-        if (!activeItem) return;
-        const saved = loadJSON(CW_KEY, {})[cwKey(activeItem)];
-        if (saved && saved.currentTime > 5) {
-          document.getElementById("vidriftFrame").contentWindow.postMessage({
-            type: "vidrift:resume",
-            currentTime: saved.currentTime
-          }, EMBED_ORIGIN);
-        }
-      });
-
+      // Listen for VidLink MEDIA_DATA progress sync
       window.addEventListener("message", e => {
-        if (e.origin !== EMBED_ORIGIN || !e.data || !activeItem) return;
-        if (e.data.type === "vidrift:exit") return closePlayer();
-        const cw = loadJSON(CW_KEY, {});
-        const k = cwKey(activeItem);
-        if (e.data.type === "vidrift:ended") {
-          delete cw[k];
-          saveJSON(CW_KEY, cw);
-          if (prefs.autoplayNext && activeItem.media_type === "tv") {
-            openPlayer({ ...activeItem, episode: (activeItem.episode || 1) + 1 });
-          }
-        } else if (e.data.type === "vidrift:progress") {
-          const ct = Number(e.data.currentTime || 0);
-          const dur = Number(e.data.duration || 0);
-          if (ct > 0) {
-            cw[k] = { ...activeItem, currentTime: ct, duration: dur, updatedAt: Date.now() };
+        if (!e.data || !activeItem) return;
+        if (e.origin === "https://vidlink.pro" && e.data.type === "MEDIA_DATA") {
+          const prog = e.data.data?.progress;
+          if (prog && prog.watched > 0) {
+            const cw = loadJSON(CW_KEY, {});
+            const k = cwKey(activeItem);
+            cw[k] = {
+              ...activeItem,
+              currentTime: prog.watched,
+              duration: prog.duration || 0,
+              updatedAt: Date.now()
+            };
             saveJSON(CW_KEY, cw);
+            pushCloud();
           }
         }
       });
@@ -1131,7 +1214,7 @@
             ${rowHTML("Popular Anime", anime.results, "tv")}
             <div class="site-footer">
               <strong>a7yrStream</strong>
-              <span>Zero ads • Built for a7yr.shit.vc • Powered by TMDB &amp; VidRift</span>
+              <span>Public • Zero ads • Built for a7yr.shit.vc • Powered by TMDB &amp; VidLink</span>
             </div>
           `;
           wireCards(document.getElementById("rowsWrap"), allLookup);
@@ -1289,24 +1372,41 @@
         else if (tab === "settings") {
           appMain.innerHTML = `
             <div class="settings-wrap">
-              <h2 style="font-size:1.5rem; font-weight:900; padding:0 4px;">Playback &amp; App</h2>
+              <h2 style="font-size:1.5rem; font-weight:900; padding:0 4px;">Profile &amp; Playback</h2>
               <div class="settings-card">
-                <h3>Playback</h3>
+                <h3>Account Sync</h3>
                 <div class="set-row">
-                  <div><strong>Autoplay next episode</strong><small>Start the next episode automatically when one ends.</small></div>
-                  <label class="toggle"><input type="checkbox" id="sAutoplay" ${prefs.autoplayNext ? "checked" : ""}><span class="slider"></span></label>
-                </div>
-                <div class="set-row">
-                  <div><strong>Skip intros (autoskip)</strong><small>Pass autoskip=1 to VidRift player.</small></div>
-                  <label class="toggle"><input type="checkbox" id="sAutoskip" ${prefs.autoskip ? "checked" : ""}><span class="slider"></span></label>
-                </div>
-                <div class="set-row">
-                  <div><strong>TV Mode (uiScale=1.5)</strong><small>Larger controls for TV &amp; couch viewing.</small></div>
-                  <label class="toggle"><input type="checkbox" id="sTvMode" ${prefs.tvMode ? "checked" : ""}><span class="slider"></span></label>
+                  <div>
+                    <strong>${currentUser ? `Signed in as ${currentUser.name}` : "Not signed in"}</strong>
+                    <small>${currentUser ? "Continue Watching & My List sync automatically." : "Sign in to sync your watch history across devices."}</small>
+                  </div>
+                  <button class="icon-pill ${currentUser ? "active" : ""}" id="sAuthAction">${currentUser ? "Sign out" : "Sign in"}</button>
                 </div>
               </div>
               <div class="settings-card">
-                <h3>Privacy &amp; Data</h3>
+                <h3>Playback</h3>
+                <div class="set-row">
+                  <div><strong>Default Server</strong><small>Switch anytime inside the player bar.</small></div>
+                  <select class="chip-select" id="sServer">
+                    <option value="vidlink">VidLink (Best)</option>
+                    <option value="vidsrc_cc">VidSrc.cc</option>
+                    <option value="vidsrc_to">VidSrc.to</option>
+                  </select>
+                </div>
+                <div class="set-row">
+                  <div><strong>VidLink Player Skin</strong><small>Choose Default or JWPlayer.</small></div>
+                  <select class="chip-select" id="sSkin">
+                    <option value="default">Default</option>
+                    <option value="jw">JWPlayer</option>
+                  </select>
+                </div>
+                <div class="set-row">
+                  <div><strong>Next Episode button</strong><small>Show next episode button on VidLink TV shows.</small></div>
+                  <label class="toggle"><input type="checkbox" id="sAutoplay" ${prefs.autoplayNext ? "checked" : ""}><span class="slider"></span></label>
+                </div>
+              </div>
+              <div class="settings-card">
+                <h3>Local Data</h3>
                 <div class="set-row">
                   <div><strong>Clear Continue Watching</strong><small>Wipe all saved playback timestamps.</small></div>
                   <button class="icon-pill" id="sClearCW">Clear</button>
@@ -1315,19 +1415,26 @@
                   <div><strong>Clear My List</strong><small>Remove all saved movies &amp; shows.</small></div>
                   <button class="icon-pill" id="sClearList">Clear</button>
                 </div>
-                <div class="set-row">
-                  <div><strong>Lock Session</strong><small>Require access key again.</small></div>
-                  <button class="icon-pill" id="sLock">Lock</button>
-                </div>
               </div>
             </div>
           `;
+          document.getElementById("sServer").value = prefs.server;
+          document.getElementById("sSkin").value = prefs.playerSkin;
+          document.getElementById("sServer").onchange = e => { prefs.server = e.target.value; serverSelect.value = prefs.server; savePrefs(); };
+          document.getElementById("sSkin").onchange = e => { prefs.playerSkin = e.target.value; savePrefs(); };
           document.getElementById("sAutoplay").onchange = e => { prefs.autoplayNext = e.target.checked; savePrefs(); };
-          document.getElementById("sAutoskip").onchange = e => { prefs.autoskip = e.target.checked; savePrefs(); };
-          document.getElementById("sTvMode").onchange = e => { prefs.tvMode = e.target.checked; savePrefs(); syncTvBtn(); };
-          document.getElementById("sClearCW").onclick = () => { localStorage.removeItem(CW_KEY); alert("Continue Watching cleared."); };
-          document.getElementById("sClearList").onclick = () => { localStorage.removeItem(LIST_KEY); alert("My List cleared."); };
-          document.getElementById("sLock").onclick = () => { sessionStorage.removeItem(STORAGE_FLAG); location.reload(); };
+          document.getElementById("sClearCW").onclick = () => { localStorage.removeItem(CW_KEY); pushCloud(); alert("Continue Watching cleared."); };
+          document.getElementById("sClearList").onclick = () => { localStorage.removeItem(LIST_KEY); pushCloud(); alert("My List cleared."); };
+          document.getElementById("sAuthAction").onclick = () => {
+            if (currentUser) {
+              currentUser = null;
+              localStorage.removeItem(USER_KEY);
+              syncAccountUI();
+              renderTab("settings");
+            } else {
+              openAuthModal();
+            }
+          };
         }
       }
 
@@ -1335,7 +1442,10 @@
         btn.addEventListener("click", () => renderTab(btn.dataset.tab));
       });
 
-      renderTab("home");
+      (async () => {
+        await pullCloud();
+        renderTab("home");
+      })();
     })();
   </script>
 </body>
