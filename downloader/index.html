@@ -628,14 +628,10 @@
   <script>
     (() => {
       const STORE = "a7yr_save_prefs_v1";
-      const API_POOL = [
-        "https://cobalt-alpha.canine.tools",
-        "https://download.cloudwaddie.com",
-        "https://grapefruit.clxxped.lol",
-        "https://yuuri-c.meowing.de",
-        "https://nuko-c.meowing.de",
-        "https://cobalt-api.wbreiler.com",
-        "https://capi.3kh0.net"
+      const HANDOFF_MIRRORS = [
+        { label: "server 1 (fast)", url: "https://cobalt.canine.tools/" },
+        { label: "server 2", url: "https://cobalt.cloudwaddie.com/" },
+        { label: "server 3", url: "https://cobalt.clxxped.lol/" }
       ];
 
       const defaults = {
@@ -769,62 +765,22 @@
 
         goBtn.disabled = true;
         goBtn.textContent = "...";
-        setStatus("info", "processing link...");
 
-        const body = {
-          url,
-          downloadMode: prefs.mode,
-          videoQuality: prefs.videoQuality,
-          youtubeVideoCodec: prefs.youtubeVideoCodec,
-          youtubeContainer: prefs.youtubeContainer,
-          allowH265: prefs.allowH265,
-          audioFormat: prefs.audioFormat,
-          audioBitrate: prefs.audioBitrate,
-          filenameStyle: prefs.filenameStyle,
-          disableMetadata: prefs.disableMetadata
-        };
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(url);
+          copied = true;
+        } catch {}
 
-        for (let i = 0; i < API_POOL.length; i++) {
-          const base = API_POOL[i];
-          try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 9000);
+        const chips = HANDOFF_MIRRORS.map(
+          m => `<a class="dl-chip" href="${m.url}" target="_blank" rel="noopener">↓ ${m.label}</a>`
+        ).join("");
 
-            const res = await fetch(`${base}/`, {
-              method: "POST",
-              headers: { "Accept": "application/json", "Content-Type": "application/json" },
-              body: JSON.stringify(body),
-              signal: controller.signal
-            });
-            clearTimeout(timer);
+        const tip = copied
+          ? "link copied! pick a server below and hit paste."
+          : "pick a server below, then paste your link.";
 
-            if (!res.ok) continue;
-            const data = await res.json();
-
-            if (data.status === "error") continue;
-
-            if (data.url) {
-              setStatus("ok", `ready to save.<div class="dl-links"><a class="dl-chip" href="${data.url}" target="_blank" rel="noopener">↓ download file</a></div>`);
-              goBtn.disabled = false;
-              goBtn.textContent = "↓ save";
-              return;
-            }
-
-            if (data.status === "picker" && Array.isArray(data.picker) && data.picker.length) {
-              const links = data.picker
-                .map((item, idx) => `<a class="dl-chip" href="${item.url}" target="_blank" rel="noopener">↓ item ${idx + 1}</a>`)
-                .join("");
-              setStatus("ok", `multiple items found:<div class="dl-links">${links}</div>`);
-              goBtn.disabled = false;
-              goBtn.textContent = "↓ save";
-              return;
-            }
-          } catch {
-            // silently fall through to next endpoint
-          }
-        }
-
-        setStatus("err", "could not fetch this link right now. try again later.");
+        setStatus("ok", `${tip}<div class="dl-links">${chips}</div>`);
         goBtn.disabled = false;
         goBtn.textContent = "↓ save";
       }
