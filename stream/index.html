@@ -306,11 +306,16 @@
     .poster-card {
       position: relative;
       flex: 0 0 132px;
+      width: 132px;
+      min-width: 0;
       cursor: pointer;
       transition: transform 0.2s ease;
     }
     @media (min-width: 768px) {
-      .poster-card { flex: 0 0 156px; }
+      .poster-card {
+        flex: 0 0 156px;
+        width: 156px;
+      }
     }
     .poster-card:hover { transform: translateY(-4px); }
     .poster-img-wrap {
