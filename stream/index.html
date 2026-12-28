@@ -771,13 +771,14 @@
       const loadJSON = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch { return fb; } };
       const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
+      const rawPrefs = loadJSON(PREF_KEY, {});
       const prefs = {
-        server: "vidlink",
-        playerSkin: "default",
-        autoplayNext: true,
-        ...loadJSON(PREF_KEY, {})
+        server: rawPrefs.server === "vidsrc_cc" ? "vidlink" : (rawPrefs.server || "vidlink"),
+        playerSkin: rawPrefs.playerSkin || "default",
+        autoplayNext: rawPrefs.autoplayNext ?? true
       };
       const savePrefs = () => saveJSON(PREF_KEY, prefs);
+      savePrefs();
 
       let currentUser = loadJSON(USER_KEY, null); // { name, pinHash }
       let currentTab = "home";
@@ -786,6 +787,7 @@
       let heroPaused = false;
       let heroTimer = null;
       let activeItem = null;
+      let playerOpenedAt = 0;
       let detailItem = null;
       let discoverType = "movie";
       let discoverGenre = "";
@@ -894,7 +896,6 @@
           authModal.classList.remove("open");
           renderTab(currentTab);
         } catch {
-          // Offline / local fallback
           currentUser = { name, pinHash };
           saveJSON(USER_KEY, currentUser);
           syncAccountUI();
@@ -981,8 +982,8 @@
           season: item.season || 1,
           episode: item.episode || 1
         };
+        playerOpenedAt = Date.now();
 
-        // Immediately save to Continue Watching on play
         const cw = loadJSON(CW_KEY, {});
         const k = cwKey(activeItem);
         cw[k] = {
@@ -1002,6 +1003,23 @@
       }
 
       function closePlayer() {
+        if (activeItem && playerOpenedAt) {
+          const elapsedSec = Math.floor((Date.now() - playerOpenedAt) / 1000);
+          const cw = loadJSON(CW_KEY, {});
+          const k = cwKey(activeItem);
+          const prev = cw[k]?.currentTime || 0;
+          if (elapsedSec > 10 && prev <= 1) {
+            cw[k] = {
+              ...activeItem,
+              currentTime: prev + elapsedSec,
+              duration: cw[k]?.duration || 0,
+              updatedAt: Date.now()
+            };
+            saveJSON(CW_KEY, cw);
+            pushCloud();
+          }
+        }
+        playerOpenedAt = 0;
         document.getElementById("playerOverlay").classList.remove("open");
         document.getElementById("playerFrame").src = "about:blank";
         document.body.style.overflow = "";
