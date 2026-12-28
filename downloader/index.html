@@ -422,19 +422,6 @@
     }
     .preview-box small { color: var(--muted); font-size: 0.68rem; }
 
-    .api-input {
-      width: 100%;
-      max-width: 540px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: var(--text);
-      font-size: 0.82rem;
-      outline: none;
-    }
-    .api-input:focus { border-color: var(--accent); }
-
     @media (max-width: 720px) {
       #settingsView { flex-direction: column; padding: 20px 16px 50px; gap: 20px; }
       .set-nav { width: 100%; flex-direction: row; flex-wrap: wrap; }
@@ -504,7 +491,7 @@
       </div>
 
       <div class="footer-note">
-        powered by cobalt api · <a href="https://a7yr.shit.vc/">a7yr.shit.vc</a>
+        <a href="https://a7yr.shit.vc/">a7yr.shit.vc</a>
       </div>
     </section>
 
@@ -516,7 +503,6 @@
         <button class="set-tab active" data-tab="video" type="button">video</button>
         <button class="set-tab" data-tab="audio" type="button">audio</button>
         <button class="set-tab" data-tab="metadata" type="button">metadata</button>
-        <button class="set-tab" data-tab="instances" type="button">instances</button>
         <button class="set-tab" data-tab="appearance" type="button">appearance</button>
       </nav>
 
@@ -616,15 +602,6 @@
           </div>
         </div>
 
-        <!-- INSTANCES -->
-        <div class="set-section" id="tab-instances">
-          <div class="set-group">
-            <div class="set-label">cobalt api instance</div>
-            <input type="url" class="api-input" id="apiInput" value="https://api.cobalt.tools" />
-            <div class="set-desc">stored locally in your browser. swap this if a public instance rate-limits or blocks CORS.</div>
-          </div>
-        </div>
-
         <!-- APPEARANCE -->
         <div class="set-section" id="tab-appearance">
           <div class="set-group">
@@ -651,6 +628,16 @@
   <script>
     (() => {
       const STORE = "a7yr_save_prefs_v1";
+      const API_POOL = [
+        "https://cobalt-alpha.canine.tools",
+        "https://download.cloudwaddie.com",
+        "https://grapefruit.clxxped.lol",
+        "https://yuuri-c.meowing.de",
+        "https://nuko-c.meowing.de",
+        "https://cobalt-api.wbreiler.com",
+        "https://capi.3kh0.net"
+      ];
+
       const defaults = {
         mode: "auto",
         videoQuality: "1080",
@@ -661,7 +648,6 @@
         audioBitrate: "128",
         filenameStyle: "basic",
         disableMetadata: false,
-        apiUrl: "https://api.cobalt.tools",
         theme: "amoled",
         reduceMotion: false
       };
@@ -738,7 +724,7 @@
         });
       });
 
-      // Bind toggles & API URL
+      // Bind toggles
       const bindToggle = (id, key) => {
         const el = document.getElementById(id);
         el.checked = !!prefs[key];
@@ -747,13 +733,6 @@
       bindToggle("togH265", "allowH265");
       bindToggle("togNoMeta", "disableMetadata");
       bindToggle("togMotion", "reduceMotion");
-
-      const apiInput = document.getElementById("apiInput");
-      apiInput.value = prefs.apiUrl;
-      apiInput.addEventListener("change", () => {
-        prefs.apiUrl = (apiInput.value.trim() || defaults.apiUrl).replace(/\/+$/, "");
-        savePrefs();
-      });
 
       applyVisualPrefs();
 
@@ -788,10 +767,9 @@
           return;
         }
 
-        const base = (prefs.apiUrl || defaults.apiUrl).replace(/\/+$/, "");
         goBtn.disabled = true;
         goBtn.textContent = "...";
-        setStatus("info", "contacting api...");
+        setStatus("info", "processing link...");
 
         const body = {
           url,
@@ -806,30 +784,49 @@
           disableMetadata: prefs.disableMetadata
         };
 
-        try {
-          const res = await fetch(`${base}/`, {
-            method: "POST",
-            headers: { "Accept": "application/json", "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-          });
-          const data = await res.json();
+        for (let i = 0; i < API_POOL.length; i++) {
+          const base = API_POOL[i];
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 9000);
 
-          if (data.status === "error") {
-            setStatus("err", `error: ${data.error?.code || "could not process link."}`);
-          } else if (data.url) {
-            setStatus("ok", `ready to save.<div class="dl-links"><a class="dl-chip" href="${data.url}" target="_blank" rel="noopener">↓ download file</a></div>`);
-          } else if (data.status === "picker" && Array.isArray(data.picker)) {
-            const links = data.picker.map((item, i) => `<a class="dl-chip" href="${item.url}" target="_blank" rel="noopener">↓ item ${i + 1}</a>`).join("");
-            setStatus("ok", `multiple items found:<div class="dl-links">${links}</div>`);
-          } else {
-            setStatus("err", "unexpected response. try another instance in settings → instances.");
+            const res = await fetch(`${base}/`, {
+              method: "POST",
+              headers: { "Accept": "application/json", "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+
+            if (!res.ok) continue;
+            const data = await res.json();
+
+            if (data.status === "error") continue;
+
+            if (data.url) {
+              setStatus("ok", `ready to save.<div class="dl-links"><a class="dl-chip" href="${data.url}" target="_blank" rel="noopener">↓ download file</a></div>`);
+              goBtn.disabled = false;
+              goBtn.textContent = "↓ save";
+              return;
+            }
+
+            if (data.status === "picker" && Array.isArray(data.picker) && data.picker.length) {
+              const links = data.picker
+                .map((item, idx) => `<a class="dl-chip" href="${item.url}" target="_blank" rel="noopener">↓ item ${idx + 1}</a>`)
+                .join("");
+              setStatus("ok", `multiple items found:<div class="dl-links">${links}</div>`);
+              goBtn.disabled = false;
+              goBtn.textContent = "↓ save";
+              return;
+            }
+          } catch {
+            // silently fall through to next endpoint
           }
-        } catch {
-          setStatus("err", "network / cors error. public instances sometimes block browser origins — swap url in settings → instances.");
-        } finally {
-          goBtn.disabled = false;
-          goBtn.textContent = "↓ save";
         }
+
+        setStatus("err", "could not fetch this link right now. try again later.");
+        goBtn.disabled = false;
+        goBtn.textContent = "↓ save";
       }
 
       goBtn.addEventListener("click", runDownload);
